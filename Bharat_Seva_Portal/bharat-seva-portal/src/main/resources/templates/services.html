@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en" th:replace="~{base :: Layout(~{::main})}">
+<head>
+<meta charset="UTF-8">
+<title>Bharat Seva Portal - Services</title>
+<main>
+<style>
+ 
+  /* ===== Page header ===== */
+  .page-head { background:linear-gradient(90deg,#0b1d3a,#f5820c); color:#fff; padding:38px 40px; margin-top: 80px;}
+  .page-head h1 { font-size:30px; margin-bottom:6px; }
+  .page-head p { font-size:14px; color:#ffe6c9; }
+  .breadcrumb { font-size:13px; color:#ffe6c9; margin-top:10px; }
+  .breadcrumb a { color:#ffe6c9; }
+  .breadcrumb span { color:#fff; font-weight:600; }
+
+  /* ===== Filter bar ===== */
+  .filter-wrap { max-width:1300px; margin:-28px auto 0 auto; padding:0 40px; position:relative; z-index:5; }
+  .filter-bar {
+    background:#fff; border-radius:12px; box-shadow:0 8px 24px rgba(11,29,58,0.12);
+    padding:20px; display:grid; grid-template-columns:2fr 1fr 1fr auto; gap:14px; align-items:end;
+  }
+  .field label { display:block; font-size:12px; color:#5b6472; margin-bottom:6px; font-weight:600; }
+  .field input, .field select { width:100%; padding:11px 12px; border:1px solid #dfe4ea; border-radius:8px; font-size:14px; outline:none; }
+  .field input:focus, .field select:focus { border-color:#f5820c; }
+  .search-field { position:relative; }
+  .search-field span { position:absolute; right:12px; top:38px; color:#8a93a3; }
+  .btn-reset { padding:11px 18px; border-radius:8px; border:1.5px solid #dfe4ea; background:#fff; color:#5b6472; font-size:14px; cursor:pointer; white-space:nowrap; }
+
+  /* ===== Category chips ===== */
+  .chips { max-width:1300px; margin:22px auto 0 auto; padding:0 40px; display:flex; gap:10px; flex-wrap:wrap; }
+  .chip { padding:9px 18px; border-radius:20px; border:1.5px solid #dfe4ea; background:#fff; color:#3d4655; font-size:13.5px; cursor:pointer; }
+  .chip.active { background:#f5820c; border-color:#f5820c; color:#fff; }
+
+  /* ===== Results meta ===== */
+  .results-meta { max-width:1300px; margin:20px auto 0 auto; padding:0 40px; display:flex; justify-content:space-between; align-items:center; font-size:14px; color:#5b6472; }
+
+  /* ===== Tabs (Services / Track Application) ===== */
+  .tabs { max-width:1300px; margin:24px auto 0 auto; padding:0 40px; display:flex; gap:6px; border-bottom:1px solid #e7eaef; }
+  .tab-btn { padding:12px 20px; border:none; background:none; font-size:14.5px; color:#5b6472; cursor:pointer; border-bottom:3px solid transparent; }
+  .tab-btn.active { color:#f5820c; border-bottom-color:#f5820c; font-weight:700; }
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; }
+
+  /* ===== Service grid ===== */
+  .grid { max-width:1300px; margin:18px auto 0 auto; padding:0 40px; display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+  .card {
+    border:1px solid #e7eaef; border-radius:14px; padding:22px; display:flex; flex-direction:column;
+    transition:box-shadow .15s ease, transform .15s ease;
+  }
+  .card:hover { box-shadow:0 10px 26px rgba(11,29,58,0.10); transform:translateY(-2px); }
+  .card-icon { width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; color:#fff; margin-bottom:14px; }
+  .card h3 { font-size:16px; margin-bottom:8px; color:#0b1d3a; }
+  .card p.desc { font-size:13.5px; color:#5b6472; line-height:1.5; margin-bottom:14px; flex:1; }
+  .meta { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+  .meta-pill { font-size:11.5px; color:#3d4655; background:#f4f6f9; padding:5px 9px; border-radius:6px; display:flex; align-items:center; gap:5px; }
+  .btn-apply { width:100%; background:#f5820c; color:#fff; border:none; padding:10px 12px; border-radius:8px; font-size:13.5px; font-weight:600; cursor:pointer; }
+
+  .no-results { grid-column:1/-1; text-align:center; padding:60px 20px; color:#5b6472; }
+  .no-results .icon { font-size:42px; margin-bottom:14px; }
+
+  /* ===== Pagination ===== */
+  .pagination { max-width:1300px; margin:24px auto 70px auto; padding:0 40px; display:flex; justify-content:center; gap:8px; }
+  .page-btn { width:38px; height:38px; border-radius:8px; border:1px solid #dfe4ea; background:#fff; color:#3d4655; cursor:pointer; font-size:14px; }
+  .page-btn.active { background:#f5820c; color:#fff; border-color:#f5820c; }
+
+  /* ===== Track panel ===== */
+  .track-wrap { max-width:700px; margin:30px auto 70px auto; padding:0 40px; }
+  .track-box { border:1px solid #e7eaef; border-radius:14px; padding:26px; }
+  .track-box h3 { font-size:18px; margin-bottom:6px; color:#0b1d3a; }
+  .track-box .sub { font-size:13.5px; color:#5b6472; margin-bottom:18px; }
+  .track-row { display:flex; gap:12px; }
+  .track-row input { flex:1; padding:11px 12px; border:1px solid #dfe4ea; border-radius:8px; font-size:14px; }
+  .track-row button { background:#f5820c; color:#fff; border:none; padding:11px 20px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; }
+  .status-result { margin-top:22px; display:none; }
+  .status-result.show { display:block; }
+  .status-steps { list-style:none; margin-top:16px; }
+  .status-steps li { display:flex; gap:12px; padding:10px 0; font-size:14px; color:#5b6472; align-items:flex-start; }
+  .status-dot { width:20px; height:20px; border-radius:50%; background:#e7eaef; display:flex; align-items:center; justify-content:center; font-size:11px; color:#fff; flex-shrink:0; margin-top:1px; }
+  .status-dot.done { background:#159447; }
+  .status-dot.current { background:#f5820c; }
+  .status-steps li.done, .status-steps li.current { color:#1b2430; font-weight:600; }
+  .track-error { margin-top:18px; padding:14px; border-radius:10px; background:#fdecea; color:#c62828; font-size:14px; display:none; }
+  .track-error.show { display:block; }
+
+  /* ===== Modal ===== */
+  .overlay { display:none; position:fixed; inset:0; background:rgba(11,29,58,0.55); align-items:center; justify-content:center; z-index:100; padding:20px;  margin-top: 100px;}
+  .overlay.open { display:flex; }
+  .modal { background:#fff; border-radius:14px; width:100%; max-width:480px; padding:28px; position:relative; max-height:90vh; overflow-y:auto; }
+  .modal-close { position:absolute; top:16px; right:18px; background:none; border:none; font-size:20px; cursor:pointer; color:#5b6472; }
+  .modal h2 { font-size:20px; color:#0b1d3a; margin-bottom:4px; }
+  .modal .sub { font-size:13px; color:#5b6472; margin-bottom:20px; }
+  .modal .field { margin-bottom:16px; }
+  .btn-check { width:100%; background:#f5820c; color:#fff; border:none; padding:12px; border-radius:8px; font-size:14.5px; font-weight:600; cursor:pointer; }
+  .result-box { margin-top:18px; padding:16px; border-radius:10px; font-size:14px; display:none; }
+  .result-box.show { display:block; }
+  .result-box.success { background:#e9f9ef; color:#0f7a34; border:1px solid #b7ecc9; }
+  .result-box.error { background:#fdecea; color:#c62828; border:1px solid #f5c6c2; }
+  .result-box strong { display:block; margin-bottom:4px; font-size:15px; }
+  textarea { width:100%; padding:11px 12px; border:1px solid #dfe4ea; border-radius:8px; font-size:14px; outline:none; font-family:inherit; resize:vertical; min-height:70px; }
+  .modal input:focus, .modal select:focus, textarea:focus { border-color:#f5820c; }
+  .modal input[type=file] { padding:8px; }
+
+  @media (max-width:1000px){
+    .filter-bar { grid-template-columns:1fr 1fr; }
+    .grid { grid-template-columns:repeat(2,1fr); }
+  }
+  @media (max-width:680px){
+    .grid { grid-template-columns:1fr; }
+    .filter-bar { grid-template-columns:1fr; }
+    nav { display:none; }
+  }
+</style>
+</head>
+<body>
+
+ 
+  <!-- Page header -->
+  <div class="page-head">
+    <div class="breadcrumb"><a href="#">Home</a> / <span>Services</span></div>
+    <h1>Citizen Services</h1>
+    <p>Apply for certificates, pay bills, raise grievances and track your applications — all in one place.</p>
+  </div>
+
+  <!-- Filter bar -->
+  <div class="filter-wrap">
+    <div class="filter-bar">
+      <div class="field search-field">
+        <label>Search Services</label>
+        <input type="text" id="searchInput" placeholder="Search by service name or keyword...">
+        <span>&#128269;</span>
+      </div>
+      <div class="field">
+        <label>Category</label>
+        <select id="categoryFilter">
+          <option value="all">All Categories</option>
+          <option value="Certificates">Certificates</option>
+          <option value="Utility">Utility &amp; Bills</option>
+          <option value="Grievance">Grievance</option>
+          <option value="Documents">Documents &amp; ID</option>
+          <option value="Legal">Legal &amp; RTI</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Sort By</label>
+        <select id="sortFilter">
+          <option value="popular">Most Popular</option>
+          <option value="az">Name: A-Z</option>
+          <option value="fee">Fee: Low to High</option>
+        </select>
+      </div>
+      <button class="btn-reset" id="resetBtn">Reset Filters</button>
+    </div>
+  </div>
+
+  <!-- Category chips -->
+  <div class="chips" id="chips">
+    <button class="chip active" data-cat="all">All Services</button>
+    <button class="chip" data-cat="Certificates">Certificates</button>
+    <button class="chip" data-cat="Utility">Utility &amp; Bills</button>
+    <button class="chip" data-cat="Grievance">Grievance</button>
+    <button class="chip" data-cat="Documents">Documents &amp; ID</button>
+    <button class="chip" data-cat="Legal">Legal &amp; RTI</button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="browse">Browse Services</button>
+    <button class="tab-btn" data-tab="track">Track Application</button>
+  </div>
+
+  <!-- Browse panel -->
+  <div class="tab-panel active" id="panel-browse">
+    <div class="results-meta">
+      <span id="resultsCount">Showing 12 services</span>
+    </div>
+    <div class="grid" id="serviceGrid"></div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+
+  <!-- Track panel -->
+  <div class="tab-panel" id="panel-track">
+    <div class="track-wrap">
+      <div class="track-box">
+        <h3>Track Your Application</h3>
+        <p class="sub">Enter your application reference number to check its current status.</p>
+        <div class="track-row">
+          <input type="text" id="trackInput" placeholder="e.g. BSP-2026-000123">
+          <button id="trackBtn">Track</button>
+        </div>
+        <div class="track-error" id="trackError">No application found for this reference number. Please check and try again.</div>
+        <div class="status-result" id="statusResult">
+          <div id="statusHeading" style="font-weight:700; color:#0b1d3a; margin-bottom:4px;"></div>
+          <div style="font-size:13px; color:#5b6472;" id="statusSub"></div>
+          <ul class="status-steps" id="statusSteps"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Apply Modal -->
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <button class="modal-close" id="modalClose">&#10005;</button>
+      <h2 id="modalTitle">Apply for Service</h2>
+      <p class="sub" id="modalSub"></p>
+
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" id="nameInput" placeholder="Enter your full name">
+      </div>
+      <div class="field">
+        <label>Aadhaar Number</label>
+        <input type="text" id="aadhaarInput" placeholder="12-digit Aadhaar number" maxlength="12">
+      </div>
+      <div class="field">
+        <label>Mobile Number</label>
+        <input type="tel" id="phoneInput" placeholder="10-digit mobile number">
+      </div>
+      <div class="field">
+        <label>Address</label>
+        <textarea id="addressInput" placeholder="Enter your current address"></textarea>
+      </div>
+      <div class="field">
+        <label>Supporting Document</label>
+        <input type="file" id="docInput">
+      </div>
+
+      <button class="btn-check" id="submitBtn">Submit Application</button>
+
+      <div class="result-box" id="resultBox">
+        <strong id="resultTitle"></strong>
+        <span id="resultText"></span>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const services = [
+    { id:1, name:"Income Certificate", category:"Certificates", fee:"₹30", time:"7 working days", icon:"&#128196;", color:"#1a56db",
+      desc:"Official proof of annual family income issued by the revenue department." },
+    { id:2, name:"Caste Certificate", category:"Certificates", fee:"₹30", time:"10 working days", icon:"&#128203;", color:"#7c3aed",
+      desc:"Certificate confirming caste category for reservation and scheme benefits." },
+    { id:3, name:"Birth Certificate", category:"Certificates", fee:"₹20", time:"5 working days", icon:"&#128118;", color:"#159447",
+      desc:"Official record of birth registration issued by the municipal authority." },
+    { id:4, name:"Death Certificate", category:"Certificates", fee:"₹20", time:"5 working days", icon:"&#128220;", color:"#5b6472",
+      desc:"Legal proof of death required for insurance, property and pension claims." },
+    { id:5, name:"Electricity Bill Payment", category:"Utility", fee:"No fee", time:"Instant", icon:"&#128161;", color:"#f5820c",
+      desc:"Pay your monthly electricity bill online securely through the portal." },
+    { id:6, name:"Water Bill Payment", category:"Utility", fee:"No fee", time:"Instant", icon:"&#128167;", color:"#0d9488",
+      desc:"Pay municipal water supply bills and view past payment history." },
+    { id:7, name:"Public Grievance Redressal", category:"Grievance", fee:"No fee", time:"15 working days", icon:"&#128227;", color:"#c62828",
+      desc:"Lodge complaints against government departments and track resolution status." },
+    { id:8, name:"Consumer Complaint", category:"Grievance", fee:"No fee", time:"20 working days", icon:"&#9888;", color:"#c9720a",
+      desc:"File complaints regarding defective products or unfair trade practices." },
+    { id:9, name:"PAN Card Application", category:"Documents", fee:"₹107", time:"15 working days", icon:"&#128179;", color:"#1a56db",
+      desc:"Apply for a new Permanent Account Number card or request corrections." },
+    { id:10, name:"Passport Application", category:"Documents", fee:"₹1,500", time:"30 working days", icon:"&#128209;", color:"#159447",
+      desc:"Apply for a new passport or renew an existing one through the regional office." },
+    { id:11, name:"RTI Application", category:"Legal", fee:"₹10", time:"30 working days", icon:"&#9878;", color:"#7c3aed",
+      desc:"File a Right to Information request with any government department." },
+    { id:12, name:"Legal Aid Request", category:"Legal", fee:"No fee", time:"10 working days", icon:"&#9878;", color:"#0d9488",
+      desc:"Request free legal assistance from the state legal services authority." }
+  ];
+
+  const grid = document.getElementById('serviceGrid');
+  const resultsCount = document.getElementById('resultsCount');
+  const pagination = document.getElementById('pagination');
+  const perPage = 8;
+  let currentPage = 1;
+  let activeCategory = 'all';
+
+  function parseFee(f){ return f === 'No fee' ? 0 : Number(f.replace(/[^0-9]/g,'')); }
+
+  function getFiltered(){
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const cat = document.getElementById('categoryFilter').value;
+    const sort = document.getElementById('sortFilter').value;
+
+    let list = services.filter(s => {
+      const matchesSearch = !q || s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q);
+      const matchesCat = (cat === 'all' || s.category === cat) && (activeCategory === 'all' || s.category === activeCategory);
+      return matchesSearch && matchesCat;
+    });
+
+    if (sort === 'az') list.sort((a,b) => a.name.localeCompare(b.name));
+    if (sort === 'fee') list.sort((a,b) => parseFee(a.fee) - parseFee(b.fee));
+
+    return list;
+  }
+
+  function render(){
+    const filtered = getFiltered();
+    const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+    if (currentPage > totalPages) currentPage = 1;
+    const start = (currentPage - 1) * perPage;
+    const pageItems = filtered.slice(start, start + perPage);
+
+    resultsCount.textContent = `Showing ${filtered.length} service${filtered.length !== 1 ? 's' : ''}`;
+
+    grid.innerHTML = '';
+    if (pageItems.length === 0){
+      grid.innerHTML = `<div class="no-results"><div class="icon">&#9881;</div><p>No services match your filters. Try adjusting your search.</p></div>`;
+    } else {
+      pageItems.forEach(s => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="card-icon" style="background:${s.color}">${s.icon}</div>
+          <h3>${s.name}</h3>
+          <p class="desc">${s.desc}</p>
+          <div class="meta">
+            <span class="meta-pill">&#128176; ${s.fee}</span>
+            <span class="meta-pill">&#9200; ${s.time}</span>
+          </div>
+          <button class="btn-apply" data-id="${s.id}">Apply Now</button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    renderPagination(totalPages);
+  }
+
+  function renderPagination(totalPages){
+    pagination.innerHTML = '';
+    if (totalPages <= 1) return;
+    for (let i=1; i<=totalPages; i++){
+      const b = document.createElement('button');
+      b.className = 'page-btn' + (i === currentPage ? ' active' : '');
+      b.textContent = i;
+      b.addEventListener('click', () => { currentPage = i; render(); window.scrollTo({top: document.querySelector('.results-meta').offsetTop - 100, behavior:'smooth'}); });
+      pagination.appendChild(b);
+    }
+  }
+
+  // Filter events
+  document.getElementById('searchInput').addEventListener('input', () => { currentPage = 1; render(); });
+  document.getElementById('categoryFilter').addEventListener('change', () => {
+    currentPage = 1; activeCategory = 'all'; syncChips('all'); render();
+  });
+  document.getElementById('sortFilter').addEventListener('change', () => { render(); });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('categoryFilter').value = 'all';
+    document.getElementById('sortFilter').value = 'popular';
+    activeCategory = 'all';
+    syncChips('all');
+    currentPage = 1;
+    render();
+  });
+
+  // Chips
+  function syncChips(cat){
+    document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.cat === cat));
+  }
+  document.getElementById('chips').addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    activeCategory = chip.dataset.cat;
+    document.getElementById('categoryFilter').value = activeCategory;
+    syncChips(activeCategory);
+    currentPage = 1;
+    render();
+  });
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Apply modal
+  const overlay = document.getElementById('overlay');
+  const modalSub = document.getElementById('modalSub');
+  const resultBox = document.getElementById('resultBox');
+  let activeService = null;
+
+  grid.addEventListener('click', (e) => {
+    const btn = e.target.closest('.btn-apply');
+    if (!btn) return;
+    const id = Number(btn.dataset.id);
+    activeService = services.find(s => s.id === id);
+    modalSub.textContent = `${activeService.name} &middot; Fee: ${activeService.fee} &middot; ${activeService.time}`;
+    modalSub.innerHTML = `${activeService.name} &middot; Fee: ${activeService.fee} &middot; ${activeService.time}`;
+    resultBox.className = 'result-box';
+    document.getElementById('nameInput').value = '';
+    document.getElementById('aadhaarInput').value = '';
+    document.getElementById('phoneInput').value = '';
+    document.getElementById('addressInput').value = '';
+    document.getElementById('docInput').value = '';
+    overlay.classList.add('open');
+  });
+
+  document.getElementById('modalClose').addEventListener('click', () => overlay.classList.remove('open'));
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.classList.remove('open'); });
+
+  document.getElementById('submitBtn').addEventListener('click', () => {
+    const name = document.getElementById('nameInput').value.trim();
+    const aadhaar = document.getElementById('aadhaarInput').value.trim();
+    const phone = document.getElementById('phoneInput').value.trim();
+    const address = document.getElementById('addressInput').value.trim();
+
+    const aadhaarOk = /^[0-9]{12}$/.test(aadhaar);
+    const phoneOk = /^[0-9]{10}$/.test(phone);
+
+    if (!name || !aadhaarOk || !phoneOk || !address){
+      resultBox.className = 'result-box show error';
+      document.getElementById('resultTitle').textContent = 'Please check your details';
+      document.getElementById('resultText').textContent = 'Enter your full name, a valid 12-digit Aadhaar number, a 10-digit mobile number, and your address to continue.';
+      return;
+    }
+
+    const refNumber = 'BSP-2026-' + Math.floor(100000 + Math.random()*900000);
+    resultBox.className = 'result-box show success';
+    document.getElementById('resultTitle').textContent = 'Application submitted!';
+    document.getElementById('resultText').textContent = `Your application for ${activeService.name} has been received. Your reference number is ${refNumber}. Use it under "Track Application" to check status.`;
+  });
+
+  // Track application (simulated)
+  document.getElementById('trackBtn').addEventListener('click', () => {
+    const ref = document.getElementById('trackInput').value.trim().toUpperCase();
+    const statusResult = document.getElementById('statusResult');
+    const trackError = document.getElementById('trackError');
+
+    if (!ref.startsWith('BSP-')){
+      trackError.classList.add('show');
+      statusResult.classList.remove('show');
+      return;
+    }
+    trackError.classList.remove('show');
+
+    // Deterministic pseudo-status based on reference number
+    let sum = 0;
+    for (const ch of ref) sum += ch.charCodeAt(0);
+    const stageIndex = sum % 4; // 0-3
+
+    const stages = ['Application Received', 'Document Verification', 'Under Processing', 'Approved & Ready'];
+    document.getElementById('statusHeading').textContent = `Reference: ${ref}`;
+    document.getElementById('statusSub').textContent = `Current status: ${stages[stageIndex]}`;
+
+    const stepsList = document.getElementById('statusSteps');
+    stepsList.innerHTML = '';
+    stages.forEach((stage, i) => {
+      const li = document.createElement('li');
+      let cls = '';
+      let dot = i + 1;
+      if (i < stageIndex) { cls = 'done'; dot = '&#10003;'; }
+      else if (i === stageIndex) { cls = 'current'; }
+      li.className = cls;
+      li.innerHTML = `<span class="status-dot ${cls === 'done' ? 'done' : (cls === 'current' ? 'current' : '')}">${cls === 'done' ? '&#10003;' : (i+1)}</span> ${stage}`;
+      stepsList.appendChild(li);
+    });
+
+    statusResult.classList.add('show');
+  });
+
+  render();
+</script>
+</main>
+</body>
+</html>

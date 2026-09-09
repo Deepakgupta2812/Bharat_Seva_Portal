@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en" th:replace="~{base :: Layout(~{::main})}">
+<head>
+<meta charset="UTF-8">
+<title>Bharat Seva Portal - Jobs</title>
+<main>
+<style>
+  /* ===== Page header ===== */
+  .page-head { background:linear-gradient(90deg,#0b1d3a,#159447); color:#fff; padding:38px 40px; margin-top: 80px;}
+  .page-head h1 { font-size:30px; margin-bottom:6px; }
+  .page-head p { font-size:14px; color:#d9f2e3; }
+  .breadcrumb { font-size:13px; color:#d9f2e3; margin-top:10px; }
+  .breadcrumb a { color:#d9f2e3; }
+  .breadcrumb span { color:#fff; font-weight:600; }
+
+  /* ===== Filter bar ===== */
+  .filter-wrap { max-width:1300px; margin:-28px auto 0 auto; padding:0 40px; position:relative; z-index:5; }
+  .filter-bar {
+    background:#fff; border-radius:12px; box-shadow:0 8px 24px rgba(11,29,58,0.12);
+    padding:20px; display:grid; grid-template-columns:2fr 1fr 1fr 1fr 1fr auto; gap:14px; align-items:end;
+  }
+  .field label { display:block; font-size:12px; color:#5b6472; margin-bottom:6px; font-weight:600; }
+  .field input, .field select { width:100%; padding:11px 12px; border:1px solid #dfe4ea; border-radius:8px; font-size:14px; outline:none; }
+  .field input:focus, .field select:focus { border-color:#159447; }
+  .search-field { position:relative; }
+  .search-field span { position:absolute; right:12px; top:38px; color:#8a93a3; }
+  .btn-reset { padding:11px 18px; border-radius:8px; border:1.5px solid #dfe4ea; background:#fff; color:#5b6472; font-size:14px; cursor:pointer; white-space:nowrap; }
+
+  /* ===== Type chips ===== */
+  .chips { max-width:1300px; margin:22px auto 0 auto; padding:0 40px; display:flex; gap:10px; flex-wrap:wrap; }
+  .chip { padding:9px 18px; border-radius:20px; border:1.5px solid #dfe4ea; background:#fff; color:#3d4655; font-size:13.5px; cursor:pointer; }
+  .chip.active { background:#159447; border-color:#159447; color:#fff; }
+
+  /* ===== Results meta ===== */
+  .results-meta { max-width:1300px; margin:20px auto 0 auto; padding:0 40px; display:flex; justify-content:space-between; align-items:center; font-size:14px; color:#5b6472; }
+  .results-meta .sort-inline select { padding:7px 10px; border-radius:6px; border:1px solid #dfe4ea; font-size:13px; }
+
+  /* ===== Job list ===== */
+  .layout { max-width:1300px; margin:18px auto 0 auto; padding:0 40px; display:grid; grid-template-columns:1fr; gap:16px; }
+  .job-card {
+    border:1px solid #e7eaef; border-radius:14px; padding:22px;
+    display:grid; grid-template-columns:56px 1fr auto; gap:18px; align-items:start;
+    transition:box-shadow .15s ease, transform .15s ease;
+  }
+  .job-card:hover { box-shadow:0 10px 26px rgba(11,29,58,0.10); transform:translateY(-2px); }
+  .job-logo {
+    width:56px; height:56px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+    font-size:22px; color:#fff; flex-shrink:0;
+  }
+  .job-main h3 { font-size:17px; color:#0b1d3a; margin-bottom:4px; }
+  .job-org { font-size:13.5px; color:#5b6472; margin-bottom:10px; }
+  .job-org b { color:#3d4655; }
+  .job-tags { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  .tag { font-size:12px; color:#3d4655; background:#f4f6f9; padding:5px 10px; border-radius:6px; display:flex; align-items:center; gap:5px; }
+  .job-desc { font-size:13.5px; color:#5b6472; line-height:1.55; }
+
+  .job-side { display:flex; flex-direction:column; align-items:flex-end; gap:10px; min-width:150px; }
+  .badge { font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:12px; }
+  .badge-fulltime { background:#e7f0ff; color:#1a56db; }
+  .badge-internship { background:#fff1de; color:#c9720a; }
+  .badge-parttime { background:#f0e9ff; color:#7c3aed; }
+  .salary { font-size:14px; font-weight:700; color:#159447; }
+  .deadline { font-size:12px; color:#c62828; }
+  .job-actions { display:flex; gap:8px; margin-top:4px; }
+  .btn-apply { background:#159447; color:#fff; border:none; padding:9px 16px; border-radius:8px; font-size:13.5px; font-weight:600; cursor:pointer; }
+  .btn-save { padding:9px 12px; border-radius:8px; border:1.5px solid #dfe4ea; background:#fff; color:#3d4655; cursor:pointer; font-size:14px; }
+  .btn-save.saved { background:#fdecea; border-color:#f5c6c2; color:#c62828; }
+
+  .no-results { text-align:center; padding:60px 20px; color:#5b6472; }
+  .no-results .icon { font-size:42px; margin-bottom:14px; }
+
+  /* ===== Pagination ===== */
+  .pagination { max-width:1300px; margin:24px auto 70px auto; padding:0 40px; display:flex; justify-content:center; gap:8px; }
+  .page-btn { width:38px; height:38px; border-radius:8px; border:1px solid #dfe4ea; background:#fff; color:#3d4655; cursor:pointer; font-size:14px; }
+  .page-btn.active { background:#159447; color:#fff; border-color:#159447; }
+
+  /* ===== Modal ===== */
+  .overlay { display:none; position:fixed; inset:0; background:rgba(11,29,58,0.55); align-items:center; justify-content:center; z-index:100; padding:20px; }
+  .overlay.open { display:flex; }
+  .modal { background:#fff; border-radius:14px; width:100%; max-width:480px; padding:28px; position:relative; max-height:90vh; overflow-y:auto; }
+  .modal-close { position:absolute; top:16px; right:18px; background:none; border:none; font-size:20px; cursor:pointer; color:#5b6472; }
+  .modal h2 { font-size:20px; color:#0b1d3a; margin-bottom:4px; }
+  .modal .sub { font-size:13px; color:#5b6472; margin-bottom:20px; }
+  .modal .field { margin-bottom:16px; }
+  .btn-check { width:100%; background:#159447; color:#fff; border:none; padding:12px; border-radius:8px; font-size:14.5px; font-weight:600; cursor:pointer; }
+  .result-box { margin-top:18px; padding:16px; border-radius:10px; font-size:14px; display:none; }
+  .result-box.show { display:block; }
+  .result-box.success { background:#e9f9ef; color:#0f7a34; border:1px solid #b7ecc9; }
+  .result-box strong { display:block; margin-bottom:4px; font-size:15px; }
+  textarea { width:100%; padding:11px 12px; border:1px solid #dfe4ea; border-radius:8px; font-size:14px; outline:none; font-family:inherit; resize:vertical; min-height:80px; }
+  textarea:focus, .modal input:focus { border-color:#159447; }
+  .modal input[type=file] { padding:8px; }
+
+  @media (max-width:900px){
+    .filter-bar { grid-template-columns:1fr 1fr; }
+    .job-card { grid-template-columns:44px 1fr; }
+    .job-side { grid-column:1/-1; flex-direction:row; align-items:center; justify-content:space-between; margin-top:10px; }
+  }
+  @media (max-width:680px){ nav { display:none; } }
+</style>
+</head>
+<body>
+
+  <!-- Page header -->
+  <div class="page-head">
+    <div class="breadcrumb"><a href="#">Home</a> / <span>Jobs</span></div>
+    <h1>Jobs &amp; Internships</h1>
+    <p>Explore 5000+ government and public sector job opportunities and internships across India.</p>
+  </div>
+
+  <!-- Filter bar -->
+  <div class="filter-wrap">
+    <div class="filter-bar">
+      <div class="field search-field">
+        <label>Search Jobs</label>
+        <input type="text" id="searchInput" placeholder="Search by title, department, keyword...">
+        <span>&#128269;</span>
+      </div>
+      <div class="field">
+        <label>Category</label>
+        <select id="categoryFilter">
+          <option value="all">All Categories</option>
+          <option value="Administration">Administration</option>
+          <option value="Engineering">Engineering</option>
+          <option value="Banking">Banking</option>
+          <option value="Healthcare">Healthcare</option>
+          <option value="Teaching">Teaching</option>
+          <option value="Defence">Defence</option>
+          <option value="IT">IT</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Location</label>
+        <select id="locationFilter">
+          <option value="all">All Locations</option>
+          <option value="Delhi">Delhi</option>
+          <option value="Mumbai">Mumbai</option>
+          <option value="Bengaluru">Bengaluru</option>
+          <option value="Lucknow">Lucknow</option>
+          <option value="Pan India">Pan India</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Job Type</label>
+        <select id="typeFilter">
+          <option value="all">All Types</option>
+          <option value="Full-time">Full-time</option>
+          <option value="Internship">Internship</option>
+          <option value="Part-time">Part-time</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Sort By</label>
+        <select id="sortFilter">
+          <option value="latest">Latest</option>
+          <option value="deadline">Deadline: Soonest</option>
+          <option value="salary">Salary: High to Low</option>
+        </select>
+      </div>
+      <button class="btn-reset" id="resetBtn">Reset Filters</button>
+    </div>
+  </div>
+
+  <!-- Type chips -->
+  <div class="chips" id="chips">
+    <button class="chip active" data-type="all">All Jobs</button>
+    <button class="chip" data-type="Full-time">Full-time</button>
+    <button class="chip" data-type="Internship">Internship</button>
+    <button class="chip" data-type="Part-time">Part-time</button>
+  </div>
+
+  <!-- Results meta -->
+  <div class="results-meta">
+    <span id="resultsCount">Showing 12 jobs</span>
+    <span id="savedCount">0 saved</span>
+  </div>
+
+  <!-- Job list -->
+  <div class="layout" id="jobList"></div>
+
+  <!-- Pagination -->
+  <div class="pagination" id="pagination"></div>
+
+  <!-- Apply Modal -->
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <button class="modal-close" id="modalClose">&#10005;</button>
+      <h2 id="modalTitle">Apply for Job</h2>
+      <p class="sub" id="modalSub"></p>
+
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" id="nameInput" placeholder="Enter your full name">
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="emailInput" placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label>Phone Number</label>
+        <input type="tel" id="phoneInput" placeholder="10-digit mobile number">
+      </div>
+      <div class="field">
+        <label>Highest Qualification</label>
+        <select id="qualInput">
+          <option value="10th">10th Pass</option>
+          <option value="12th">12th Pass</option>
+          <option value="graduate">Graduate</option>
+          <option value="postgraduate">Postgraduate</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Resume / CV</label>
+        <input type="file" id="resumeInput">
+      </div>
+      <div class="field">
+        <label>Cover Note (optional)</label>
+        <textarea id="noteInput" placeholder="Briefly tell us why you're a good fit..."></textarea>
+      </div>
+
+      <button class="btn-check" id="submitBtn">Submit Application</button>
+
+      <div class="result-box" id="resultBox">
+        <strong id="resultTitle"></strong>
+        <span id="resultText"></span>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const jobs = [
+    { id:1, title:"Junior Engineer (Civil)", org:"Public Works Department", category:"Engineering", type:"Full-time",
+      location:"Delhi", salary:"₹35,000 - ₹45,000/mo", deadline:"20 Oct 2026", icon:"&#128736;", color:"#1a56db",
+      desc:"Assist in planning, execution and quality supervision of government infrastructure projects." },
+    { id:2, title:"Data Entry Internship", org:"Ministry of Statistics", category:"IT", type:"Internship",
+      location:"Pan India", salary:"₹10,000/mo stipend", deadline:"05 Oct 2026", icon:"&#128187;", color:"#7c3aed",
+      desc:"6-month remote internship supporting digitisation of census and survey records." },
+    { id:3, title:"Probationary Officer", org:"State Bank of India", category:"Banking", type:"Full-time",
+      location:"Mumbai", salary:"₹48,000 - ₹60,000/mo", deadline:"15 Oct 2026", icon:"&#127974;", color:"#159447",
+      desc:"Entry-level officer role covering branch operations, credit appraisal and customer service." },
+    { id:4, title:"Staff Nurse", org:"District Health Department", category:"Healthcare", type:"Full-time",
+      location:"Lucknow", salary:"₹30,000 - ₹38,000/mo", deadline:"25 Oct 2026", icon:"&#127973;", color:"#0d9488",
+      desc:"Provide patient care and support clinical staff at government primary health centres." },
+    { id:5, title:"Assistant Teacher (Primary)", org:"Department of School Education", category:"Teaching", type:"Full-time",
+      location:"Pan India", salary:"₹28,000 - ₹34,000/mo", deadline:"30 Oct 2026", icon:"&#127891;", color:"#f5820c",
+      desc:"Teach primary-level students under the state government school education programme." },
+    { id:6, title:"Software Developer Trainee", org:"National Informatics Centre", category:"IT", type:"Internship",
+      location:"Bengaluru", salary:"₹15,000/mo stipend", deadline:"12 Oct 2026", icon:"&#128187;", color:"#7c3aed",
+      desc:"Work on e-governance web applications used by citizens across the country." },
+    { id:7, title:"Territorial Army Officer", org:"Ministry of Defence", category:"Defence", type:"Full-time",
+      location:"Pan India", salary:"₹56,000 - ₹70,000/mo", deadline:"18 Oct 2026", icon:"&#9877;", color:"#c62828",
+      desc:"Commissioned officer role combining civilian profession with part-time military service." },
+    { id:8, title:"Office Assistant (Multi-tasking)", org:"Central Secretariat", category:"Administration", type:"Part-time",
+      location:"Delhi", salary:"₹18,000 - ₹22,000/mo", deadline:"08 Oct 2026", icon:"&#128188;", color:"#1a56db",
+      desc:"General administrative and clerical support across central government offices." },
+    { id:9, title:"Agriculture Extension Intern", org:"Ministry of Agriculture", category:"Engineering", type:"Internship",
+      location:"Pan India", salary:"₹8,000/mo stipend", deadline:"22 Oct 2026", icon:"&#127806;", color:"#159447",
+      desc:"Support farmer outreach programmes and data collection for crop advisory schemes." },
+    { id:10, title:"Bank Clerk", org:"Regional Rural Bank", category:"Banking", type:"Full-time",
+      location:"Lucknow", salary:"₹25,000 - ₹32,000/mo", deadline:"14 Oct 2026", icon:"&#127974;", color:"#159447",
+      desc:"Handle day-to-day banking transactions and customer queries at branch level." },
+    { id:11, title:"Lab Technician", org:"District Hospital", category:"Healthcare", type:"Part-time",
+      location:"Mumbai", salary:"₹20,000 - ₹25,000/mo", deadline:"28 Oct 2026", icon:"&#127973;", color:"#0d9488",
+      desc:"Conduct diagnostic tests and maintain laboratory equipment at a government hospital." },
+    { id:12, title:"Content Writing Intern", org:"Digital India Cell", category:"IT", type:"Internship",
+      location:"Pan India", salary:"₹6,000/mo stipend", deadline:"03 Oct 2026", icon:"&#9997;", color:"#7c3aed",
+      desc:"Create citizen-facing content for government portals and awareness campaigns." }
+  ];
+
+  const jobList = document.getElementById('jobList');
+  const resultsCount = document.getElementById('resultsCount');
+  const savedCountEl = document.getElementById('savedCount');
+  const pagination = document.getElementById('pagination');
+  const perPage = 6;
+  let currentPage = 1;
+  let activeType = 'all';
+  let savedJobs = new Set();
+
+  function badgeClass(type){
+    if (type === 'Full-time') return 'badge-fulltime';
+    if (type === 'Internship') return 'badge-internship';
+    return 'badge-parttime';
+  }
+
+  function parseDeadline(d){ return new Date(d.replace(/(\d+) (\w+) (\d+)/, "$2 $1, $3")); }
+  function parseSalary(s){ const m = s.replace(/[^0-9-]/g,'').split('-'); return Number(m[m.length-1] || m[0] || 0); }
+
+  function getFiltered(){
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const cat = document.getElementById('categoryFilter').value;
+    const loc = document.getElementById('locationFilter').value;
+    const type = document.getElementById('typeFilter').value;
+    const sort = document.getElementById('sortFilter').value;
+
+    let list = jobs.filter(j => {
+      const matchesSearch = !q || j.title.toLowerCase().includes(q) || j.org.toLowerCase().includes(q) || j.desc.toLowerCase().includes(q);
+      const matchesCat = cat === 'all' || j.category === cat;
+      const matchesLoc = loc === 'all' || j.location === loc;
+      const matchesType = (type === 'all' || j.type === type) && (activeType === 'all' || j.type === activeType);
+      return matchesSearch && matchesCat && matchesLoc && matchesType;
+    });
+
+    if (sort === 'deadline') list.sort((a,b) => parseDeadline(a.deadline) - parseDeadline(b.deadline));
+    if (sort === 'salary') list.sort((a,b) => parseSalary(b.salary) - parseSalary(a.salary));
+
+    return list;
+  }
+
+  function render(){
+    const filtered = getFiltered();
+    const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+    if (currentPage > totalPages) currentPage = 1;
+    const start = (currentPage - 1) * perPage;
+    const pageItems = filtered.slice(start, start + perPage);
+
+    resultsCount.textContent = `Showing ${filtered.length} job${filtered.length !== 1 ? 's' : ''}`;
+    savedCountEl.textContent = `${savedJobs.size} saved`;
+
+    jobList.innerHTML = '';
+    if (pageItems.length === 0){
+      jobList.innerHTML = `<div class="no-results"><div class="icon">&#128188;</div><p>No jobs match your filters. Try adjusting your search.</p></div>`;
+    } else {
+      pageItems.forEach(j => {
+        const card = document.createElement('div');
+        card.className = 'job-card';
+        const isSaved = savedJobs.has(j.id);
+        card.innerHTML = `
+          <div class="job-logo" style="background:${j.color}">${j.icon}</div>
+          <div class="job-main">
+            <h3>${j.title}</h3>
+            <div class="job-org"><b>${j.org}</b> &middot; ${j.location}</div>
+            <div class="job-tags">
+              <span class="tag">&#128193; ${j.category}</span>
+              <span class="tag">&#128205; ${j.location}</span>
+            </div>
+            <p class="job-desc">${j.desc}</p>
+          </div>
+          <div class="job-side">
+            <span class="badge ${badgeClass(j.type)}">${j.type}</span>
+            <span class="salary">${j.salary}</span>
+            <span class="deadline">Apply by ${j.deadline}</span>
+            <div class="job-actions">
+              <button class="btn-apply" data-id="${j.id}">Apply Now</button>
+              <button class="btn-save ${isSaved ? 'saved' : ''}" data-id="${j.id}">${isSaved ? '&#9829;' : '&#9825;'}</button>
+            </div>
+          </div>
+        `;
+        jobList.appendChild(card);
+      });
+    }
+
+    renderPagination(totalPages);
+  }
+
+  function renderPagination(totalPages){
+    pagination.innerHTML = '';
+    if (totalPages <= 1) return;
+    for (let i=1; i<=totalPages; i++){
+      const b = document.createElement('button');
+      b.className = 'page-btn' + (i === currentPage ? ' active' : '');
+      b.textContent = i;
+      b.addEventListener('click', () => { currentPage = i; render(); window.scrollTo({top: document.querySelector('.results-meta').offsetTop - 100, behavior:'smooth'}); });
+      pagination.appendChild(b);
+    }
+  }
+
+  // Filter events
+  document.getElementById('searchInput').addEventListener('input', () => { currentPage = 1; render(); });
+  document.getElementById('categoryFilter').addEventListener('change', () => { currentPage = 1; render(); });
+  document.getElementById('locationFilter').addEventListener('change', () => { currentPage = 1; render(); });
+  document.getElementById('typeFilter').addEventListener('change', () => {
+    currentPage = 1; activeType = 'all'; syncChips('all'); render();
+  });
+  document.getElementById('sortFilter').addEventListener('change', () => { render(); });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('categoryFilter').value = 'all';
+    document.getElementById('locationFilter').value = 'all';
+    document.getElementById('typeFilter').value = 'all';
+    document.getElementById('sortFilter').value = 'latest';
+    activeType = 'all';
+    syncChips('all');
+    currentPage = 1;
+    render();
+  });
+
+  // Chips
+  function syncChips(type){
+    document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.type === type));
+  }
+  document.getElementById('chips').addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    activeType = chip.dataset.type;
+    document.getElementById('typeFilter').value = activeType;
+    syncChips(activeType);
+    currentPage = 1;
+    render();
+  });
+
+  // Save / unsave
+  jobList.addEventListener('click', (e) => {
+    const saveBtn = e.target.closest('.btn-save');
+    if (saveBtn){
+      const id = Number(saveBtn.dataset.id);
+      if (savedJobs.has(id)) savedJobs.delete(id); else savedJobs.add(id);
+      render();
+      return;
+    }
+    const applyBtn = e.target.closest('.btn-apply');
+    if (applyBtn){
+      const id = Number(applyBtn.dataset.id);
+      openModal(jobs.find(j => j.id === id));
+    }
+  });
+
+  // Modal
+  const overlay = document.getElementById('overlay');
+  const modalSub = document.getElementById('modalSub');
+  const resultBox = document.getElementById('resultBox');
+  let activeJob = null;
+
+  function openModal(job){
+    activeJob = job;
+    modalSub.textContent = `${job.title} at ${job.org}`;
+    resultBox.className = 'result-box';
+    document.getElementById('nameInput').value = '';
+    document.getElementById('emailInput').value = '';
+    document.getElementById('phoneInput').value = '';
+    document.getElementById('qualInput').value = '10th';
+    document.getElementById('resumeInput').value = '';
+    document.getElementById('noteInput').value = '';
+    overlay.classList.add('open');
+  }
+
+  document.getElementById('modalClose').addEventListener('click', () => overlay.classList.remove('open'));
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.classList.remove('open'); });
+
+  document.getElementById('submitBtn').addEventListener('click', () => {
+    const name = document.getElementById('nameInput').value.trim();
+    const email = document.getElementById('emailInput').value.trim();
+    const phone = document.getElementById('phoneInput').value.trim();
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const phoneOk = /^[0-9]{10}$/.test(phone);
+
+    if (!name || !emailOk || !phoneOk){
+      resultBox.className = 'result-box show';
+      resultBox.style.background = '#fdecea';
+      resultBox.style.color = '#c62828';
+      resultBox.style.border = '1px solid #f5c6c2';
+      document.getElementById('resultTitle').textContent = 'Please check your details';
+      document.getElementById('resultText').textContent = 'Enter your full name, a valid email address, and a 10-digit phone number to continue.';
+      return;
+    }
+
+    resultBox.className = 'result-box show success';
+    resultBox.style = '';
+    document.getElementById('resultTitle').textContent = 'Application submitted!';
+    document.getElementById('resultText').textContent = `Your application for ${activeJob.title} at ${activeJob.org} has been received. You'll be notified by email at ${email} regarding next steps.`;
+  });
+
+  render();
+</script>
+</main>
+</body>
+</html>

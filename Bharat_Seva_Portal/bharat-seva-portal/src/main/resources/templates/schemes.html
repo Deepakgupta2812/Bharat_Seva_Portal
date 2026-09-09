@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en" th:replace="~{base :: Layout(~{::main})}">
+<head>
+<meta charset="UTF-8">
+<title>Bharat Seva Portal - Schemes</title>
+<main>
+<style>
+  /* ===== Page header ===== */
+  .page-head {
+    background:linear-gradient(90deg,#0b1d3a,#1a56db);
+    color:#fff;
+    padding:38px 40px;
+    margin-top: 80px;
+  }
+  .page-head h1 { font-size:30px; margin-bottom:6px; }
+  .page-head p { font-size:14px; color:#cfe0ff; }
+  .breadcrumb { font-size:13px; color:#cfe0ff; margin-top:10px; }
+  .breadcrumb a { color:#cfe0ff; }
+  .breadcrumb span { color:#fff; font-weight:600; }
+
+  /* ===== Filter bar ===== */
+  .filter-wrap {
+    max-width:1300px;
+    margin:-28px auto 0 auto;
+    padding:0 40px;
+    position:relative;
+    z-index:5;
+  }
+  .filter-bar {
+    background:#fff;
+    border-radius:12px;
+    box-shadow:0 8px 24px rgba(11,29,58,0.12);
+    padding:20px;
+    display:grid;
+    grid-template-columns:2fr 1fr 1fr 1fr auto;
+    gap:14px;
+    align-items:end;
+  }
+  .field label { display:block; font-size:12px; color:#5b6472; margin-bottom:6px; font-weight:600; }
+  .field input, .field select {
+    width:100%;
+    padding:11px 12px;
+    border:1px solid #dfe4ea;
+    border-radius:8px;
+    font-size:14px;
+    outline:none;
+  }
+  .field input:focus, .field select:focus { border-color:#1a56db; }
+  .search-field { position:relative; }
+  .search-field span { position:absolute; right:12px; top:38px; color:#8a93a3; }
+  .btn-reset {
+    padding:11px 18px;
+    border-radius:8px;
+    border:1.5px solid #dfe4ea;
+    background:#fff;
+    color:#5b6472;
+    font-size:14px;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+
+  /* ===== Category chips ===== */
+  .chips {
+    max-width:1300px;
+    margin:22px auto 0 auto;
+    padding:0 40px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .chip {
+    padding:9px 18px;
+    border-radius:20px;
+    border:1.5px solid #dfe4ea;
+    background:#fff;
+    color:#3d4655;
+    font-size:13.5px;
+    cursor:pointer;
+  }
+  .chip.active { background:#1a56db; border-color:#1a56db; color:#fff; }
+
+  /* ===== Results meta ===== */
+  .results-meta {
+    max-width:1300px;
+    margin:20px auto 0 auto;
+    padding:0 40px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:14px;
+    color:#5b6472;
+  }
+  .results-meta select { padding:7px 10px; border-radius:6px; border:1px solid #dfe4ea; font-size:13px; }
+
+  /* ===== Scheme grid ===== */
+  .grid {
+    max-width:1300px;
+    margin:18px auto 60px auto;
+    padding:0 40px;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:22px;
+  }
+  .scheme-card {
+    border:1px solid #e7eaef;
+    border-radius:14px;
+    padding:22px;
+    display:flex;
+    flex-direction:column;
+    transition:box-shadow .15s ease, transform .15s ease;
+  }
+  .scheme-card:hover { box-shadow:0 10px 26px rgba(11,29,58,0.10); transform:translateY(-2px); }
+  .scheme-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; }
+  .scheme-icon {
+    width:48px; height:48px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px; color:#fff;
+  }
+  .badge {
+    font-size:11.5px;
+    font-weight:700;
+    padding:4px 10px;
+    border-radius:12px;
+  }
+  .badge-central { background:#e7f0ff; color:#1a56db; }
+  .badge-state { background:#fff1de; color:#c9720a; }
+
+  .scheme-card h3 { font-size:17px; margin-bottom:8px; color:#0b1d3a; }
+  .scheme-card p.desc { font-size:13.5px; color:#5b6472; line-height:1.55; margin-bottom:14px; flex:1; }
+
+  .scheme-meta { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+  .meta-pill {
+    font-size:12px;
+    color:#3d4655;
+    background:#f4f6f9;
+    padding:5px 10px;
+    border-radius:6px;
+    display:flex;
+    align-items:center;
+    gap:5px;
+  }
+
+  .scheme-actions { display:flex; gap:10px; }
+  .btn-eligibility {
+    flex:1;
+    background:#1a56db;
+    color:#fff;
+    border:none;
+    padding:10px 12px;
+    border-radius:8px;
+    font-size:13.5px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .btn-details {
+    padding:10px 14px;
+    border-radius:8px;
+    border:1.5px solid #dfe4ea;
+    background:#fff;
+    color:#3d4655;
+    font-size:13.5px;
+    cursor:pointer;
+  }
+
+  .no-results {
+    grid-column:1/-1;
+    text-align:center;
+    padding:60px 20px;
+    color:#5b6472;
+  }
+  .no-results .icon { font-size:42px; margin-bottom:14px; }
+
+  /* ===== Pagination ===== */
+  .pagination {
+    max-width:1300px;
+    margin:0 auto 70px auto;
+    padding:0 40px;
+    display:flex;
+    justify-content:center;
+    gap:8px;
+  }
+  .page-btn {
+    width:38px; height:38px;
+    border-radius:8px;
+    border:1px solid #dfe4ea;
+    background:#fff;
+    color:#3d4655;
+    cursor:pointer;
+    font-size:14px;
+  }
+  .page-btn.active { background:#1a56db; color:#fff; border-color:#1a56db; }
+
+  /* ===== Modal ===== */
+  .overlay {
+    display:none;
+    position:fixed; inset:0;
+    background:rgba(11,29,58,0.55);
+    align-items:center;
+    justify-content:center;
+    z-index:100;
+    padding:20px;
+  }
+  .overlay.open { display:flex; }
+  .modal {
+    background:#fff;
+    border-radius:14px;
+    width:100%;
+    max-width:460px;
+    padding:28px;
+    position:relative;
+    max-height:90vh;
+    overflow-y:auto;
+  }
+  .modal-close {
+    position:absolute; top:16px; right:18px;
+    background:none; border:none; font-size:20px; cursor:pointer; color:#5b6472;
+  }
+  .modal h2 { font-size:20px; color:#0b1d3a; margin-bottom:4px; }
+  .modal .sub { font-size:13px; color:#5b6472; margin-bottom:20px; }
+  .modal .field { margin-bottom:16px; }
+  .modal-actions { margin-top:6px; }
+  .btn-check {
+    width:100%;
+    background:#1a56db;
+    color:#fff;
+    border:none;
+    padding:12px;
+    border-radius:8px;
+    font-size:14.5px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .result-box {
+    margin-top:18px;
+    padding:16px;
+    border-radius:10px;
+    font-size:14px;
+    display:none;
+  }
+  .result-box.show { display:block; }
+  .result-box.eligible { background:#e9f9ef; color:#0f7a34; border:1px solid #b7ecc9; }
+  .result-box.not-eligible { background:#fdecea; color:#c62828; border:1px solid #f5c6c2; }
+  .result-box strong { display:block; margin-bottom:4px; font-size:15px; }
+
+  @media (max-width:1000px){
+    .filter-bar { grid-template-columns:1fr 1fr; }
+    .grid { grid-template-columns:repeat(2,1fr); }
+  }
+  @media (max-width:680px){
+    .grid { grid-template-columns:1fr; }
+    .filter-bar { grid-template-columns:1fr; }
+    nav { display:none; }
+  }
+</style>
+</head>
+<body>
+  <!-- Page header -->
+  <div class="page-head">
+    <div class="breadcrumb"><a href="#">Home</a> / <span>Schemes</span></div>
+    <h1>Government Schemes</h1>
+    <p>Discover and check your eligibility for 50+ Central and State Government schemes.</p>
+  </div>
+
+  <!-- Filter bar -->
+  <div class="filter-wrap">
+    <div class="filter-bar">
+      <div class="field search-field">
+        <label>Search Schemes</label>
+        <input type="text" id="searchInput" placeholder="Search by scheme name or keyword...">
+        <span>&#128269;</span>
+      </div>
+      <div class="field">
+        <label>Category</label>
+        <select id="categoryFilter">
+          <option value="all">All Categories</option>
+          <option value="Education">Education</option>
+          <option value="Health">Health</option>
+          <option value="Agriculture">Agriculture</option>
+          <option value="Women & Child">Women &amp; Child</option>
+          <option value="Employment">Employment</option>
+          <option value="Housing">Housing</option>
+          <option value="Senior Citizen">Senior Citizen</option>
+          <option value="Business">Business &amp; MSME</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Scheme Type</label>
+        <select id="typeFilter">
+          <option value="all">All Types</option>
+          <option value="Central">Central Government</option>
+          <option value="State">State Government</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Sort By</label>
+        <select id="sortFilter">
+          <option value="relevance">Relevance</option>
+          <option value="az">Name: A-Z</option>
+          <option value="za">Name: Z-A</option>
+        </select>
+      </div>
+      <button class="btn-reset" id="resetBtn">Reset Filters</button>
+    </div>
+  </div>
+
+  <!-- Category chips -->
+  <div class="chips" id="chips">
+    <button class="chip active" data-cat="all">All Schemes</button>
+    <button class="chip" data-cat="Education">Education</button>
+    <button class="chip" data-cat="Health">Health</button>
+    <button class="chip" data-cat="Agriculture">Agriculture</button>
+    <button class="chip" data-cat="Women & Child">Women &amp; Child</button>
+    <button class="chip" data-cat="Employment">Employment</button>
+    <button class="chip" data-cat="Housing">Housing</button>
+    <button class="chip" data-cat="Senior Citizen">Senior Citizen</button>
+    <button class="chip" data-cat="Business">Business &amp; MSME</button>
+  </div>
+
+  <!-- Results meta -->
+  <div class="results-meta">
+    <span id="resultsCount">Showing 12 schemes</span>
+  </div>
+
+  <!-- Scheme grid -->
+  <div class="grid" id="schemeGrid"></div>
+
+  <!-- Pagination -->
+  <div class="pagination" id="pagination"></div>
+
+  <!-- Eligibility Modal -->
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <button class="modal-close" id="modalClose">&#10005;</button>
+      <h2 id="modalTitle">Check Eligibility</h2>
+      <p class="sub" id="modalSub">Enter your details to check if you qualify for this scheme.</p>
+
+      <div class="field">
+        <label>Your Age</label>
+        <input type="number" id="ageInput" placeholder="e.g. 28">
+      </div>
+      <div class="field">
+        <label>Annual Family Income (&#8377;)</label>
+        <input type="number" id="incomeInput" placeholder="e.g. 200000">
+      </div>
+      <div class="field">
+        <label>Gender</label>
+        <select id="genderInput">
+          <option value="any">Prefer not to say</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Occupation / Category</label>
+        <select id="occupationInput">
+          <option value="student">Student</option>
+          <option value="farmer">Farmer</option>
+          <option value="unemployed">Unemployed</option>
+          <option value="business">Business Owner</option>
+          <option value="employed">Salaried Employee</option>
+          <option value="senior">Senior Citizen</option>
+        </select>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-check" id="checkBtn">Check Eligibility</button>
+      </div>
+
+      <div class="result-box" id="resultBox">
+        <strong id="resultTitle"></strong>
+        <span id="resultText"></span>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const schemes = [
+    { id:1, name:"PM Kisan Samman Nidhi", category:"Agriculture", type:"Central", icon:"&#127806;", color:"#159447",
+      desc:"Income support of ₹6,000 per year to small and marginal farmer families across the country.",
+      minAge:18, maxIncome:250000, occupation:["farmer"], gender:"any" },
+    { id:2, name:"National Scholarship Portal", category:"Education", type:"Central", icon:"&#127891;", color:"#7c3aed",
+      desc:"Merit and means-based scholarships for students from Class 1 to postgraduate level.",
+      minAge:5, maxIncome:800000, occupation:["student"], gender:"any" },
+    { id:3, name:"Ayushman Bharat (PM-JAY)", category:"Health", type:"Central", icon:"&#127973;", color:"#0d9488",
+      desc:"Health insurance cover of ₹5 lakh per family per year for secondary and tertiary care hospitalisation.",
+      minAge:0, maxIncome:250000, occupation:["farmer","unemployed","employed","business","senior","student"], gender:"any" },
+    { id:4, name:"Beti Bachao Beti Padhao", category:"Women & Child", type:"Central", icon:"&#128118;", color:"#f5820c",
+      desc:"Scheme to improve the welfare and education of the girl child across India.",
+      minAge:0, maxIncome:1000000, occupation:["student","unemployed","employed"], gender:"female" },
+    { id:5, name:"PM Rojgar Yojana", category:"Employment", type:"Central", icon:"&#128188;", color:"#1a56db",
+      desc:"Financial assistance and self-employment support for educated unemployed youth.",
+      minAge:18, maxIncome:400000, occupation:["unemployed"], gender:"any" },
+    { id:6, name:"Pradhan Mantri Awas Yojana", category:"Housing", type:"Central", icon:"&#127968;", color:"#c62828",
+      desc:"Affordable housing assistance for economically weaker sections and low-income groups.",
+      minAge:21, maxIncome:600000, occupation:["unemployed","employed","business","farmer"], gender:"any" },
+    { id:7, name:"Indira Gandhi National Old Age Pension", category:"Senior Citizen", type:"Central", icon:"&#128119;", color:"#8a5a44",
+      desc:"Monthly pension support for citizens above 60 years living below the poverty line.",
+      minAge:60, maxIncome:200000, occupation:["senior"], gender:"any" },
+    { id:8, name:"MUDRA Loan Yojana", category:"Business", type:"Central", icon:"&#128176;", color:"#159447",
+      desc:"Collateral-free loans up to ₹10 lakh for micro and small business enterprises.",
+      minAge:18, maxIncome:1500000, occupation:["business"], gender:"any" },
+    { id:9, name:"State Farmer Debt Relief Scheme", category:"Agriculture", type:"State", icon:"&#127806;", color:"#159447",
+      desc:"State-level loan waiver and interest subsidy scheme for small and marginal farmers.",
+      minAge:18, maxIncome:300000, occupation:["farmer"], gender:"any" },
+    { id:10, name:"State Free Laptop Scheme", category:"Education", type:"State", icon:"&#128187;", color:"#7c3aed",
+      desc:"Free laptops for meritorious students enrolled in state government higher education institutes.",
+      minAge:16, maxIncome:350000, occupation:["student"], gender:"any" },
+    { id:11, name:"State Widow Pension Scheme", category:"Women & Child", type:"State", icon:"&#128119;", color:"#f5820c",
+      desc:"Monthly financial support for widows facing economic hardship within the state.",
+      minAge:18, maxIncome:250000, occupation:["unemployed","employed"], gender:"female" },
+    { id:12, name:"State Skill Development Mission", category:"Employment", type:"State", icon:"&#128736;", color:"#1a56db",
+      desc:"Free vocational training and certification for youth to improve employability.",
+      minAge:18, maxIncome:500000, occupation:["unemployed","student"], gender:"any" }
+  ];
+
+  const grid = document.getElementById('schemeGrid');
+  const resultsCount = document.getElementById('resultsCount');
+  const pagination = document.getElementById('pagination');
+  const perPage = 6;
+  let currentPage = 1;
+  let activeCategory = 'all';
+
+  function badgeClass(type){ return type === 'Central' ? 'badge-central' : 'badge-state'; }
+
+  function getFiltered(){
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const cat = document.getElementById('categoryFilter').value;
+    const type = document.getElementById('typeFilter').value;
+    const sort = document.getElementById('sortFilter').value;
+
+    let list = schemes.filter(s => {
+      const matchesSearch = !q || s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q);
+      const matchesCat = (cat === 'all' || s.category === cat) && (activeCategory === 'all' || s.category === activeCategory);
+      const matchesType = type === 'all' || s.type === type;
+      return matchesSearch && matchesCat && matchesType;
+    });
+
+    if (sort === 'az') list.sort((a,b) => a.name.localeCompare(b.name));
+    if (sort === 'za') list.sort((a,b) => b.name.localeCompare(a.name));
+
+    return list;
+  }
+
+  function render(){
+    const filtered = getFiltered();
+    const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+    if (currentPage > totalPages) currentPage = 1;
+    const start = (currentPage - 1) * perPage;
+    const pageItems = filtered.slice(start, start + perPage);
+
+    resultsCount.textContent = `Showing ${filtered.length} scheme${filtered.length !== 1 ? 's' : ''}`;
+
+    grid.innerHTML = '';
+    if (pageItems.length === 0){
+      grid.innerHTML = `<div class="no-results"><div class="icon">&#128269;</div><p>No schemes match your filters. Try adjusting your search.</p></div>`;
+    } else {
+      pageItems.forEach(s => {
+        const card = document.createElement('div');
+        card.className = 'scheme-card';
+        card.innerHTML = `
+          <div class="scheme-top">
+            <div class="scheme-icon" style="background:${s.color}">${s.icon}</div>
+            <span class="badge ${badgeClass(s.type)}">${s.type}</span>
+          </div>
+          <h3>${s.name}</h3>
+          <p class="desc">${s.desc}</p>
+          <div class="scheme-meta">
+            <span class="meta-pill">&#128100; ${s.category}</span>
+            <span class="meta-pill">&#128176; Up to ₹${s.maxIncome.toLocaleString('en-IN')} income</span>
+          </div>
+          <div class="scheme-actions">
+            <button class="btn-eligibility" data-id="${s.id}">Check Eligibility</button>
+            <button class="btn-details">Details</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    renderPagination(totalPages);
+  }
+
+  function renderPagination(totalPages){
+    pagination.innerHTML = '';
+    if (totalPages <= 1) return;
+    for (let i=1; i<=totalPages; i++){
+      const b = document.createElement('button');
+      b.className = 'page-btn' + (i === currentPage ? ' active' : '');
+      b.textContent = i;
+      b.addEventListener('click', () => { currentPage = i; render(); window.scrollTo({top: document.querySelector('.results-meta').offsetTop - 100, behavior:'smooth'}); });
+      pagination.appendChild(b);
+    }
+  }
+
+  // Filter bar events
+  document.getElementById('searchInput').addEventListener('input', () => { currentPage = 1; render(); });
+  document.getElementById('categoryFilter').addEventListener('change', (e) => {
+    currentPage = 1;
+    activeCategory = 'all';
+    syncChips('all');
+    render();
+  });
+  document.getElementById('typeFilter').addEventListener('change', () => { currentPage = 1; render(); });
+  document.getElementById('sortFilter').addEventListener('change', () => { render(); });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('categoryFilter').value = 'all';
+    document.getElementById('typeFilter').value = 'all';
+    document.getElementById('sortFilter').value = 'relevance';
+    activeCategory = 'all';
+    syncChips('all');
+    currentPage = 1;
+    render();
+  });
+
+  // Chips
+  function syncChips(cat){
+    document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.cat === cat));
+  }
+  document.getElementById('chips').addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    activeCategory = chip.dataset.cat;
+    document.getElementById('categoryFilter').value = activeCategory;
+    syncChips(activeCategory);
+    currentPage = 1;
+    render();
+  });
+
+  // Modal / Eligibility checker
+  const overlay = document.getElementById('overlay');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalSub = document.getElementById('modalSub');
+  const resultBox = document.getElementById('resultBox');
+  let activeScheme = null;
+
+  grid.addEventListener('click', (e) => {
+    const btn = e.target.closest('.btn-eligibility');
+    if (!btn) return;
+    const id = Number(btn.dataset.id);
+    activeScheme = schemes.find(s => s.id === id);
+    modalTitle.textContent = 'Check Eligibility';
+    modalSub.textContent = `for "${activeScheme.name}"`;
+    resultBox.className = 'result-box';
+    document.getElementById('ageInput').value = '';
+    document.getElementById('incomeInput').value = '';
+    document.getElementById('genderInput').value = 'any';
+    document.getElementById('occupationInput').value = 'student';
+    overlay.classList.add('open');
+  });
+
+  document.getElementById('modalClose').addEventListener('click', () => overlay.classList.remove('open'));
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.classList.remove('open'); });
+
+  document.getElementById('checkBtn').addEventListener('click', () => {
+    if (!activeScheme) return;
+    const age = Number(document.getElementById('ageInput').value);
+    const income = Number(document.getElementById('incomeInput').value);
+    const gender = document.getElementById('genderInput').value;
+    const occupation = document.getElementById('occupationInput').value;
+
+    if (!age || !income){
+      resultBox.className = 'result-box show not-eligible';
+      document.getElementById('resultTitle').textContent = 'Missing details';
+      document.getElementById('resultText').textContent = 'Please enter both your age and annual income to check eligibility.';
+      return;
+    }
+
+    const ageOk = age >= activeScheme.minAge;
+    const incomeOk = income <= activeScheme.maxIncome;
+    const genderOk = activeScheme.gender === 'any' || gender === 'any' || gender === activeScheme.gender;
+    const occOk = activeScheme.occupation.includes(occupation);
+
+    const eligible = ageOk && incomeOk && genderOk && occOk;
+
+    if (eligible){
+      resultBox.className = 'result-box show eligible';
+      document.getElementById('resultTitle').textContent = "You're likely eligible!";
+      document.getElementById('resultText').textContent = `Based on your details, you meet the basic criteria for ${activeScheme.name}. Proceed to apply through the official portal.`;
+    } else {
+      let reasons = [];
+      if (!ageOk) reasons.push(`minimum age of ${activeScheme.minAge}`);
+      if (!incomeOk) reasons.push(`annual income under ₹${activeScheme.maxIncome.toLocaleString('en-IN')}`);
+      if (!genderOk) reasons.push(`gender criteria (${activeScheme.gender})`);
+      if (!occOk) reasons.push(`eligible occupation category`);
+      resultBox.className = 'result-box show not-eligible';
+      document.getElementById('resultTitle').textContent = 'Not eligible currently';
+      document.getElementById('resultText').textContent = `This scheme requires: ${reasons.join(', ')}.`;
+    }
+  });
+
+  render();
+</script>
+</main>
+</body>
+</html>

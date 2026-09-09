@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Bharat Seva Portal - Register</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; color:#1b2430; }
+  a { text-decoration:none; }
+  button { font-family:inherit; }
+
+  /* ===== Top bar ===== */
+  .topbar { background:#0b1d3a; color:#fff; display:flex; justify-content:space-between; align-items:center; padding:8px 40px; font-size:13px; }
+  .topbar-left { display:flex; align-items:center; gap:8px; }
+  .flag-icon { width:18px; height:12px; background:linear-gradient(#ff9933 33%, #fff 33%, #fff 66%, #128807 66%); border:1px solid #ccc; display:inline-block; }
+  .topbar-right { display:flex; align-items:center; gap:20px; }
+  .topbar-right span { display:flex; align-items:center; gap:6px; }
+  .social-icons { display:flex; gap:12px; }
+  .social-icons a { color:#fff; font-size:14px; }
+
+  /* ===== Nav bar ===== */
+  .navbar { display:flex; align-items:center; justify-content:space-between; padding:14px 40px; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,0.06); }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .ashoka { width:46px; height:46px; border-radius:50%; border:2px solid #0b1d3a; display:flex; align-items:center; justify-content:center; color:#0b1d3a; font-size:22px; }
+  .brand-text h1 { font-size:20px; line-height:1.1; }
+  .brand-text h1 .orange { color:#ff7a00; }
+  .brand-text h1 .green { color:#128807; }
+  .brand-text p { font-size:12px; color:#555; }
+  nav a { color:#222; font-size:15px; }
+  .nav-login { color:#1a56db; font-weight:600; }
+
+  /* ===== Layout ===== */
+  .auth-wrap { min-height:calc(100vh - 130px); display:grid; grid-template-columns:1fr 1fr; background:#f6f8fb; }
+
+  .auth-art { position:relative; background:linear-gradient(160deg,#0b1d3a,#128807); display:flex; align-items:center; justify-content:center; padding:50px; overflow:hidden; }
+  .auth-art-content { color:#fff; position:relative; z-index:2; max-width:420px; }
+  .auth-art-content h2 { font-size:29px; margin-bottom:14px; line-height:1.25; }
+  .auth-art-content p { font-size:15px; color:#dff5e6; line-height:1.6; margin-bottom:26px; }
+  .auth-feature { display:flex; align-items:center; gap:12px; margin-bottom:16px; font-size:14px; color:#eafbee; }
+  .auth-feature .fi { width:34px; height:34px; border-radius:8px; background:rgba(255,255,255,0.15); display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+  .auth-art svg.deco { position:absolute; bottom:0; left:0; width:100%; opacity:0.5; }
+
+  .auth-form-wrap { display:flex; align-items:center; justify-content:center; padding:40px; }
+  .auth-card { width:100%; max-width:440px; }
+
+  .auth-card h2 { font-size:23px; margin-bottom:4px; color:#0b1d3a; }
+  .auth-card .sub { font-size:13.5px; color:#5b6472; margin-bottom:26px; }
+
+  /* Stepper */
+  .stepper { display:flex; align-items:center; margin-bottom:28px; }
+  .step { display:flex; flex-direction:column; align-items:center; flex:1; position:relative; }
+  .step-circle {
+    width:32px; height:32px; border-radius:50%; background:#e7eaef; color:#5b6472;
+    display:flex; align-items:center; justify-content:center; font-size:13.5px; font-weight:700; z-index:2;
+  }
+  .step.active .step-circle { background:#159447; color:#fff; }
+  .step.done .step-circle { background:#159447; color:#fff; }
+  .step-label { font-size:11px; color:#8a93a3; margin-top:6px; text-align:center; }
+  .step.active .step-label, .step.done .step-label { color:#159447; font-weight:600; }
+  .step-line { position:absolute; top:16px; left:-50%; width:100%; height:2px; background:#e7eaef; z-index:1; }
+  .step.done .step-line, .step.active .step-line { background:#159447; }
+  .step:first-child .step-line { display:none; }
+
+  .form-step { display:none; }
+  .form-step.active { display:block; }
+
+  .field-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .field { margin-bottom:16px; }
+  .field label { display:block; font-size:12.5px; font-weight:600; color:#3d4655; margin-bottom:6px; }
+  .field-input { position:relative; }
+  .field input, .field select { width:100%; padding:12px 14px; border:1px solid #dfe4ea; border-radius:8px; font-size:14px; outline:none; }
+  .field input:focus, .field select:focus { border-color:#159447; }
+  .toggle-eye { position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:#8a93a3; font-size:15px; }
+  .field-error { font-size:12px; color:#c62828; margin-top:5px; display:none; }
+  .field-error.show { display:block; }
+  .field.error input, .field.error select { border-color:#c62828; }
+
+  .strength-wrap { margin-top:8px; }
+  .strength-bar { height:6px; background:#eee; border-radius:6px; overflow:hidden; }
+  .strength-fill { height:100%; width:0%; background:#c62828; transition:width .25s ease, background .25s ease; }
+  .strength-label { font-size:11.5px; color:#8a93a3; margin-top:4px; }
+
+  .checkbox-row { display:flex; align-items:flex-start; gap:8px; font-size:12.5px; color:#5b6472; margin-bottom:18px; }
+  .checkbox-row a { color:#159447; font-weight:600; }
+
+  .btn-primary { width:100%; background:#159447; color:#fff; border:none; padding:13px; border-radius:8px; font-size:15px; font-weight:600; cursor:pointer; }
+  .btn-primary:hover { background:#0f7a38; }
+  .btn-secondary { width:100%; background:#fff; color:#3d4655; border:1.5px solid #dfe4ea; padding:12px; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; margin-top:10px; }
+  .btn-row { display:flex; gap:12px; }
+  .btn-row .btn-primary, .btn-row .btn-secondary { margin-top:0; }
+
+  .divider { display:flex; align-items:center; gap:12px; margin:20px 0; color:#8a93a3; font-size:12.5px; }
+  .divider::before, .divider::after { content:""; flex:1; height:1px; background:#e7eaef; }
+
+  .otp-boxes { display:flex; gap:10px; margin-bottom:8px; justify-content:center; }
+  .otp-boxes input { width:48px; height:52px; text-align:center; font-size:19px; border:1px solid #dfe4ea; border-radius:8px; }
+  .otp-boxes input:focus { border-color:#159447; outline:none; }
+  .otp-sub { text-align:center; font-size:13px; color:#5b6472; margin-bottom:22px; }
+  .otp-sub b { color:#0b1d3a; }
+  .resend-row { text-align:center; font-size:13px; color:#5b6472; margin-top:16px; }
+  .resend-link { color:#159447; font-weight:700; cursor:pointer; }
+  .resend-link.disabled { color:#a9b4c4; cursor:not-allowed; }
+
+  .alert-box { margin-top:16px; padding:14px; border-radius:8px; font-size:13.5px; display:none; }
+  .alert-box.show { display:block; }
+  .alert-error { background:#fdecea; color:#c62828; border:1px solid #f5c6c2; }
+
+  .success-wrap { text-align:center; padding:20px 0; }
+  .success-icon { width:70px; height:70px; border-radius:50%; background:#e9f9ef; color:#159447; font-size:34px; display:flex; align-items:center; justify-content:center; margin:0 auto 20px auto; }
+  .success-wrap h2 { font-size:22px; color:#0b1d3a; margin-bottom:10px; }
+  .success-wrap p { font-size:14px; color:#5b6472; margin-bottom:24px; line-height:1.6; }
+  .success-id { background:#f4f6f9; border-radius:8px; padding:14px; font-size:14px; color:#3d4655; margin-bottom:24px; }
+  .success-id b { color:#0b1d3a; }
+
+  @media (max-width:900px){
+    .auth-wrap { grid-template-columns:1fr; }
+    .auth-art { display:none; }
+    .field-row { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="flag-icon"></span>
+      <span>Welcome to Bharat Seva Portal</span>
+    </div>
+    <div class="topbar-right">
+      <span>&#9993; help@bharatseva.gov.in</span>
+      <span>&#128222; 1800-000-1234</span>
+      <div class="social-icons">
+        <a href="#">&#xf09a;</a>
+        <a href="#">&#xf099;</a>
+        <a href="#">&#xf16d;</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nav bar -->
+  <div class="navbar">
+    <div class="brand">
+      <div class="ashoka">&#9784;</div>
+      <div class="brand-text">
+        <h1><span class="orange">Bharat</span> <span class="green">Seva Portal</span></h1>
+        <p>All-in-One Citizen Platform</p>
+      </div>
+    </div>
+    <nav><a href="/Login">Already have an account? <span class="nav-login">Login</span></a></nav>
+  </div>
+
+  <div class="auth-wrap">
+
+    <!-- Left illustration panel -->
+    <div class="auth-art">
+      <div class="auth-art-content">
+       <div style="text-align:center; height:20px; width:70px; background-color: #0D6EFD; color:white; margin-left:40%; border-radius:10px;"><a href="/" > ← Back</a></div>
+        <h2>Create your free Bharat Seva account</h2>
+        <p>Join 10,000+ citizens already using the portal to access government schemes, jobs, scholarships and services.</p>
+        <div class="auth-feature"><span class="fi">&#9989;</span> Instant eligibility checks for 50+ schemes</div>
+        <div class="auth-feature"><span class="fi">&#128188;</span> Apply to jobs &amp; internships in one click</div>
+        <div class="auth-feature"><span class="fi">&#128274;</span> Your data is secure and verified via OTP</div>
+      </div>
+      <svg class="deco" viewBox="0 0 700 160" preserveAspectRatio="none">
+        <path d="M0 120 Q 175 80 350 110 T 700 100 L700 160 L0 160 Z" fill="#ff9933" opacity="0.5"/>
+        <path d="M0 135 Q 175 100 350 125 T 700 118 L700 160 L0 160 Z" fill="#ffffff" opacity="0.5"/>
+        <path d="M0 148 Q 175 125 350 142 T 700 138 L700 160 L0 160 Z" fill="#128807" opacity="0.5"/>
+      </svg>
+    </div>
+
+    <!-- Right form panel -->
+    <div class="auth-form-wrap">
+      <div class="auth-card">
+
+        <!-- Stepper -->
+        <div class="stepper">
+          <div class="step active" id="stepInd1"><div class="step-circle">1</div><div class="step-label">Details</div></div>
+          <div class="step" id="stepInd2"><div class="step-line"></div><div class="step-circle">2</div><div class="step-label">Verify OTP</div></div>
+          <div class="step" id="stepInd3"><div class="step-line"></div><div class="step-circle">3</div><div class="step-label">Done</div></div>
+        </div>
+
+        <!-- STEP 1: Details -->
+        <div class="form-step active" id="step-1">
+          <h2>Personal Details</h2>
+          <p class="sub">Tell us a bit about yourself to get started.</p>
+
+          <div class="field" id="nameField">
+            <label>Full Name</label>
+            <input type="text" id="fullName" placeholder="Enter your full name">
+            <div class="field-error" id="nameError">Full name is required.</div>
+          </div>
+
+          <div class="field-row">
+            <div class="field" id="dobField">
+              <label>Date of Birth</label>
+              <input type="date" id="dob">
+              <div class="field-error" id="dobError">Please enter your date of birth.</div>
+            </div>
+            <div class="field" id="genderField">
+              <label>Gender</label>
+              <select id="gender">
+                <option value="">Select Gender</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+                <option value="na">Prefer not to say</option>
+              </select>
+              <div class="field-error" id="genderError">Please select your gender.</div>
+            </div>
+          </div>
+
+          <div class="field" id="emailField">
+            <label>Email Address</label>
+            <input type="email" id="email" placeholder="you@example.com">
+            <div class="field-error" id="emailError">Please enter a valid email address.</div>
+          </div>
+
+          <div class="field" id="phoneField">
+            <label>Mobile Number</label>
+            <input type="tel" id="phone" placeholder="10-digit mobile number" maxlength="10">
+            <div class="field-error" id="phoneError">Please enter a valid 10-digit mobile number.</div>
+          </div>
+
+          <div class="field" id="passField">
+            <label>Create Password</label>
+            <div class="field-input">
+              <input type="password" id="password" placeholder="At least 8 characters">
+              <button type="button" class="toggle-eye" data-target="password">&#128065;</button>
+            </div>
+            <div class="strength-wrap">
+              <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+              <div class="strength-label" id="strengthLabel">Password strength</div>
+            </div>
+            <div class="field-error" id="passError">Password must be at least 8 characters.</div>
+          </div>
+
+          <div class="field" id="confirmField">
+            <label>Confirm Password</label>
+            <div class="field-input">
+              <input type="password" id="confirmPassword" placeholder="Re-enter your password">
+              <button type="button" class="toggle-eye" data-target="confirmPassword">&#128065;</button>
+            </div>
+            <div class="field-error" id="confirmError">Passwords do not match.</div>
+          </div>
+
+          <div class="checkbox-row">
+            <input type="checkbox" id="agreeTerms" style="margin-top:2px;">
+            <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a> of Bharat Seva Portal.</span>
+          </div>
+
+          <button class="btn-primary" id="continueBtn">Continue to Verification</button>
+          <div class="alert-box" id="step1Alert"></div>
+        </div>
+
+        <!-- STEP 2: OTP -->
+        <div class="form-step" id="step-2">
+          <h2>Verify your mobile number</h2>
+          <p class="otp-sub">We've sent a 4-digit OTP to <b id="otpPhoneDisplay"></b></p>
+
+          <div class="otp-boxes">
+            <input maxlength="1" class="otp-in" inputmode="numeric">
+            <input maxlength="1" class="otp-in" inputmode="numeric">
+            <input maxlength="1" class="otp-in" inputmode="numeric">
+            <input maxlength="1" class="otp-in" inputmode="numeric">
+          </div>
+          <div class="alert-box" id="otpAlert"></div>
+
+          <div class="resend-row">
+            Didn't receive the code? <span class="resend-link disabled" id="resendLink">Resend in <span id="resendTimer">30</span>s</span>
+          </div>
+
+          <div class="btn-row" style="margin-top:22px;">
+            <button class="btn-secondary" id="backBtn">Back</button>
+            <button class="btn-primary" id="verifyBtn">Verify &amp; Create Account</button>
+          </div>
+        </div>
+
+        <!-- STEP 3: Success -->
+        <div class="form-step" id="step-3">
+          <div class="success-wrap">
+            <div class="success-icon">&#10003;</div>
+            <h2>Account created successfully!</h2>
+            <p>Welcome to Bharat Seva Portal, <b id="successName"></b>. Your account is now verified and ready to use.</p>
+            <div class="success-id">User ID: <b id="successUserId"></b><br>Registered Email: <b id="successEmail"></b></div>
+            <button class="btn-primary" id="goDashboardBtn">Go to Dashboard</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+  function setError(fieldId, errorId, show){
+    document.getElementById(fieldId).classList.toggle('error', show);
+    document.getElementById(errorId).classList.toggle('show', show);
+  }
+
+  function goToStep(n){
+    document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+    document.getElementById('step-' + n).classList.add('active');
+    [1,2,3].forEach(i => {
+      const ind = document.getElementById('stepInd' + i);
+      ind.classList.remove('active','done');
+      if (i < n) ind.classList.add('done');
+      if (i === n) ind.classList.add('active');
+    });
+  }
+
+  // Password show/hide
+  document.querySelectorAll('.toggle-eye').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById(btn.dataset.target);
+      input.type = input.type === 'password' ? 'text' : 'password';
+    });
+  });
+
+  // Password strength
+  const pwInput = document.getElementById('password');
+  pwInput.addEventListener('input', () => {
+    const val = pwInput.value;
+    let score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+
+    const fill = document.getElementById('strengthFill');
+    const label = document.getElementById('strengthLabel');
+    fill.style.width = (score / 4 * 100) + '%';
+
+    if (score <= 1){ fill.style.background = '#c62828'; label.textContent = 'Weak password'; }
+    else if (score === 2){ fill.style.background = '#c9720a'; label.textContent = 'Fair password'; }
+    else if (score === 3){ fill.style.background = '#1a56db'; label.textContent = 'Good password'; }
+    else { fill.style.background = '#159447'; label.textContent = 'Strong password'; }
+  });
+
+  // Step 1 -> validate -> Step 2
+  document.getElementById('continueBtn').addEventListener('click', () => {
+    const name = document.getElementById('fullName').value.trim();
+    const dob = document.getElementById('dob').value;
+    const gender = document.getElementById('gender').value;
+    const email = document.getElementById('email').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const pass = document.getElementById('password').value;
+    const confirm = document.getElementById('confirmPassword').value;
+    const agreed = document.getElementById('agreeTerms').checked;
+
+    const nameOk = name.length >= 2;
+    const dobOk = dob !== '';
+    const genderOk = gender !== '';
+    const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const phoneOk = /^[0-9]{10}$/.test(phone);
+    const passOk = pass.length >= 8;
+    const confirmOk = confirm === pass && confirm.length > 0;
+
+    setError('nameField','nameError', !nameOk);
+    setError('dobField','dobError', !dobOk);
+    setError('genderField','genderError', !genderOk);
+    setError('emailField','emailError', !emailOk);
+    setError('phoneField','phoneError', !phoneOk);
+    setError('passField','passError', !passOk);
+    setError('confirmField','confirmError', !confirmOk);
+
+    const alertBox = document.getElementById('step1Alert');
+
+    if (!nameOk || !dobOk || !genderOk || !emailOk || !phoneOk || !passOk || !confirmOk){
+      alertBox.className = 'alert-box show alert-error';
+      alertBox.textContent = 'Please fix the highlighted fields above.';
+      return;
+    }
+    if (!agreed){
+      alertBox.className = 'alert-box show alert-error';
+      alertBox.textContent = 'Please agree to the Terms of Service and Privacy Policy to continue.';
+      return;
+    }
+
+    alertBox.className = 'alert-box';
+    document.getElementById('otpPhoneDisplay').textContent = '+91 ' + phone.slice(0,2) + 'XXXXXX' + phone.slice(-2);
+    goToStep(2);
+    startResendTimer();
+    document.querySelector('.otp-in').focus();
+  });
+
+  document.getElementById('backBtn').addEventListener('click', () => goToStep(1));
+
+  // OTP auto-advance
+  document.querySelectorAll('.otp-in').forEach((input, idx, arr) => {
+    input.addEventListener('input', () => {
+      input.value = input.value.replace(/[^0-9]/g, '');
+      if (input.value && idx < arr.length - 1) arr[idx+1].focus();
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !input.value && idx > 0) arr[idx-1].focus();
+    });
+  });
+
+  // Resend timer
+  let resendInterval;
+  function startResendTimer(){
+    let seconds = 30;
+    const link = document.getElementById('resendLink');
+    const timerSpan = document.getElementById('resendTimer');
+    link.classList.add('disabled');
+    clearInterval(resendInterval);
+    resendInterval = setInterval(() => {
+      seconds--;
+      timerSpan.textContent = seconds;
+      if (seconds <= 0){
+        clearInterval(resendInterval);
+        link.innerHTML = 'Resend OTP';
+        link.classList.remove('disabled');
+      }
+    }, 1000);
+  }
+  document.getElementById('resendLink').addEventListener('click', () => {
+    if (document.getElementById('resendLink').classList.contains('disabled')) return;
+    document.getElementById('resendLink').innerHTML = 'Resend in <span id="resendTimer">30</span>s';
+    startResendTimer();
+    const otpAlert = document.getElementById('otpAlert');
+    otpAlert.className = 'alert-box';
+  });
+
+  // Verify OTP -> create account -> Step 3
+  document.getElementById('verifyBtn').addEventListener('click', () => {
+    const otp = Array.from(document.querySelectorAll('.otp-in')).map(i => i.value).join('');
+    const otpAlert = document.getElementById('otpAlert');
+
+    if (otp.length !== 4){
+      otpAlert.className = 'alert-box show alert-error';
+      otpAlert.textContent = 'Please enter the complete 4-digit OTP.';
+      return;
+    }
+
+    const name = document.getElementById('fullName').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const userId = 'BSP' + Math.floor(100000 + Math.random()*900000);
+
+    document.getElementById('successName').textContent = name;
+    document.getElementById('successUserId').textContent = userId;
+    document.getElementById('successEmail').textContent = email;
+
+    clearInterval(resendInterval);
+    goToStep(3);
+  });
+
+  document.getElementById('goDashboardBtn').addEventListener('click', () => {
+    alert('Redirecting to your dashboard...');
+  });
+</script>
+
+</body>
+</html>

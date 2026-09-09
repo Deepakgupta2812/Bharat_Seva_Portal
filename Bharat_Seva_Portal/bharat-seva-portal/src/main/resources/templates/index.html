@@ -1,0 +1,420 @@
+
+ <!DOCTYPE html>
+
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{base :: Layout(~{::main})}">
+<body>
+<main>
+    <style>
+
+       .topbar {
+  
+    background:#0b1d3a;
+    color:#fff;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:8px 40px;
+    font-size:13px;
+  }
+  .topbar-left { display:flex; align-items:center; gap:8px; }
+  .flag-icon { width:18px; height:12px; background:linear-gradient(#ff9933 33%, #fff 33%, #fff 66%, #128807 66%); border:1px solid #ccc; display:inline-block; }
+  .topbar-right { display:flex; align-items:center; gap:20px; }
+  .topbar-right span { display:flex; align-items:center; gap:6px; }
+  .social-icons { display:flex; gap:12px; }
+  .social-icons a { color:#fff; font-size:14px; }
+
+  /* ===== Nav bar ===== */
+  .navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:14px 40px;
+    background:#fff;
+    box-shadow:0 2px 6px rgba(0,0,0,0.06);
+    margin-top: 20px;
+  }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .ashoka {
+    width:46px; height:46px; border-radius:50%;
+    border:2px solid #0b1d3a;
+    display:flex; align-items:center; justify-content:center;
+    color:#0b1d3a; font-size:22px;
+  }
+  .brand-text h1 { font-size:20px; line-height:1.1; }
+  .brand-text h1 .orange { color:#ff7a00; }
+  .brand-text h1 .green { color:#128807; }
+  .brand-text p { font-size:12px; color:#555; }
+
+  nav { display:flex; gap:28px; }
+  nav a {
+    color:#222;
+    font-size:15px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding-bottom:6px;
+  }
+  nav a.active {
+    color:#1a56db;
+    border-bottom:2px solid #1a56db;
+    font-weight:600;
+  }
+
+  .auth-buttons { display:flex; gap:12px; }
+  .btn {
+    padding:9px 20px;
+    border-radius:6px;
+    font-size:14px;
+    cursor:pointer;
+    border:none;
+  }
+  .btn-login { background:#fff; color:#1a56db; border:1.5px solid #1a56db; }
+  .btn-register { background:#1a56db; color:#fff; }
+
+  /* ===== Hero ===== */
+  .hero {
+    position:relative;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    align-items:center;
+    background:linear-gradient(180deg,#dceafd 0%,#f7e9d7 100%);
+    overflow:hidden;
+    min-height:500px;
+    margin-top: 50px;
+  }
+  .hero-text { padding:60px 40px 60px 40px; z-index:2; }
+  .hero-text h2 {
+    font-size:52px;
+    line-height:1.1;
+    margin-bottom:6px;
+  }
+  .hero-text h2 .orange { color:#ff7a00; }
+  .hero-text h2 .blue { color:#1a56db; }
+  .hero-text h2 .green { color:#128807; }
+  .hero-text h3 { font-size:26px; font-weight:700; margin:14px 0 16px 0; color:#1b2430; }
+  .hero-text p { font-size:16px; color:#3d4655; line-height:1.6; max-width:520px; margin-bottom:26px; }
+
+  .hero-ctas { display:flex; gap:14px; margin-bottom:20px; flex-wrap:wrap; }
+  .cta {
+    padding:13px 22px;
+    border-radius:6px;
+    font-size:15px;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border:none;
+    cursor:pointer;
+  }
+  .cta-blue { background:#1a56db; color:#fff; }
+  .cta-green { background:#159447; color:#fff; }
+  .cta-white { background:#fff; color:#1b2430; box-shadow:0 2px 6px rgba(0,0,0,0.12); }
+
+  .hero-search {
+    display:flex;
+    max-width:600px;
+    background:#fff;
+    border-radius:8px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.08);
+    overflow:hidden;
+  }
+  .hero-search input {
+    flex:1;
+    border:none;
+    padding:14px 18px;
+    font-size:14px;
+    outline:none;
+  }
+  .hero-search button {
+    background:#1a56db;
+    color:#fff;
+    border:none;
+    padding:0 24px;
+    font-size:14px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    cursor:pointer;
+  }
+
+  .hero-art { position:relative; height:100%; min-height:500px; }
+  .hero-art svg { width:100%; height:100%; display:block; }
+
+  /* ===== What We Offer ===== */
+  .offer {
+    text-align:center;
+    padding:60px 40px 40px 40px;
+  }
+  .offer h2 { font-size:30px; color:#0b1d3a; margin-bottom:8px; }
+  .offer .underline {
+    width:60px; height:3px; background:#1a56db; margin:0 auto 14px auto;
+  }
+  .offer > p { color:#5b6472; margin-bottom:36px; }
+
+  .cards {
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:20px;
+    padding:0 40px;
+  }
+  .card {
+    border:1px solid #e7eaef;
+    border-radius:12px;
+    padding:26px 20px;
+    text-align:left;
+  }
+  .card-icon {
+    width:50px; height:50px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    color:#fff;
+    font-size:20px;
+    margin-bottom:16px;
+  }
+  .card h4 { font-size:17px; margin-bottom:8px; color:#0b1d3a; }
+  .card p { font-size:14px; color:#5b6472; line-height:1.5; margin-bottom:14px; }
+  .card a { font-size:14px; font-weight:600; }
+
+  .icon-green { background:#159447; }
+  .icon-blue { background:#1a56db; }
+  .icon-purple { background:#7c3aed; }
+  .icon-orange { background:#f5820c; }
+  .icon-teal { background:#0d9488; }
+
+  .link-green { color:#159447; }
+  .link-blue { color:#1a56db; }
+  .link-purple { color:#7c3aed; }
+  .link-orange { color:#f5820c; }
+  .link-teal { color:#0d9488; }
+
+  /* ===== Stats bar ===== */
+  .stats {
+    margin:50px 40px 0 40px;
+    background:#eef3fb;
+    border-radius:14px;
+    display:flex;
+    justify-content:space-around;
+    padding:34px 20px;
+  }
+  .stat { display:flex; align-items:center; gap:14px; }
+  .stat-icon { font-size:26px; }
+  .stat h3 { font-size:24px; color:#0b1d3a; }
+  .stat p { font-size:13px; color:#5b6472; }
+  .stat.green h3 { color:#159447; }
+  .stat.blue h3 { color:#1a56db; }
+  .stat.purple h3 { color:#7c3aed; }
+  .stat.orange h3 { color:#f5820c; }
+
+  /* ===== Footer ===== */
+  footer {
+    background:#0b1d3a;
+    color:#cbd5e1;
+    margin-top:60px;
+    padding:50px 40px 0 40px;
+    font-size:14px;
+  }
+  .footer-grid {
+    display:grid;
+    grid-template-columns:2fr 1fr 1fr 1.4fr;
+    gap:30px;
+    padding-bottom:35px;
+    border-bottom:1px solid rgba(255,255,255,0.15);
+  }
+  .footer-col h1 { color:#fff; font-size:19px; margin-bottom:10px; }
+  .footer-col h1 .orange { color:#ff9933; }
+  .footer-col h1 .green { color:#3fbf5f; }
+  .footer-col p { line-height:1.6; color:#a9b4c4; }
+  .footer-col h3 { color:#fff; font-size:15px; margin-bottom:16px; }
+  .footer-col ul li { margin-bottom:10px; }
+  .footer-col ul li a { color:#a9b4c4; font-size:14px; }
+  .footer-col ul li a:hover { color:#fff; }
+  .footer-contact li { display:flex; align-items:flex-start; gap:8px; color:#a9b4c4; margin-bottom:12px; }
+  .footer-social { display:flex; gap:12px; margin-top:16px; }
+  .footer-social a {
+    width:34px; height:34px; border-radius:50%;
+    background:rgba(255,255,255,0.1);
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:14px;
+  }
+  .footer-bottom {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:20px 0; font-size:13px; color:#93a0b4;
+  }
+  .footer-bottom a { color:#93a0b4; margin-left:20px; }
+
+  @media (max-width:1000px){
+    .hero { grid-template-columns:1fr; }
+    .cards { grid-template-columns:repeat(2,1fr); }
+    .stats { flex-wrap:wrap; gap:24px; }
+    .footer-grid { grid-template-columns:1fr 1fr; }
+  }
+
+    </style>
+
+
+
+    <!-- ================= HERO SECTION ================= -->
+
+    <section class="hero">
+    <div class="hero-text">
+      <h2><span class="orange">Bharat</span> <span class="blue">Seva</span> <span class="green">Portal</span></h2>
+      <h3>All-in-One Citizen Platform</h3>
+      <p>Check eligibility for government schemes, find jobs, internships, scholarships and access important services — all in one place.</p>
+      <div class="hero-ctas">
+        <button class="cta cta-blue">&#128101; Check Scheme Eligibility</button>
+        <button class="cta cta-green">&#128188; Find Jobs</button>
+        <button class="cta cta-white">&#127891; View Scholarships</button>
+      </div>
+      <div class="hero-search">
+        <input type="text" placeholder="Search schemes, jobs, scholarships...">
+        <button>Search &#128269;</button>
+      </div>
+    </div>
+
+    <div class="hero-art">
+      <svg viewBox="0 0 700 500" preserveAspectRatio="xMidYMax slice">
+        sky
+        <rect x="0" y="0" width="700" height="500" fill="url(#sky)"/>
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#cfe4fb"/>
+            <stop offset="100%" stop-color="#fbe6c8"/>
+          </linearGradient>
+        </defs>
+        sun glow
+        <circle cx="470" cy="230" r="120" fill="#ffe3ac" opacity="0.6"/>
+
+        Qutub Minar (right)
+        <g>
+          <polygon points="600,470 612,150 624,470" fill="#b9814f"/>
+          <rect x="602" y="200" width="20" height="10" fill="#a06e3f"/>
+          <rect x="604" y="260" width="17" height="10" fill="#a06e3f"/>
+          <rect x="606" y="320" width="14" height="10" fill="#a06e3f"/>
+        </g>
+
+        Taj Mahal silhouette (mid-right)
+        <g fill="#e9e2d6">
+          <rect x="470" y="420" width="140" height="50"/>
+          <circle cx="540" cy="400" r="55"/>
+          <rect x="500" y="400" width="80" height="70"/>
+          <polygon points="540,330 565,400 515,400" />
+          <circle cx="470" cy="440" r="14"/>
+          <circle cx="610" cy="440" r="14"/>
+          <rect x="463" y="440" width="10" height="30"/>
+          <rect x="605" y="440" width="10" height="30"/>
+        </g>
+
+        India Gate (left/center)
+        <g fill="#d8b98a">
+          <rect x="130" y="280" width="220" height="190"/>
+        </g>
+        <g fill="#cfe4fb">
+          <path d="M210 470 L210 340 Q235 300 260 340 L260 470 Z"/>
+        </g>
+        <rect x="130" y="280" width="220" height="20" fill="#c9a877"/>
+
+        Flag pole
+        <rect x="393" y="150" width="5" height="330" fill="#8a8a8a"/>
+        <circle cx="395" cy="150" r="6" fill="#8a8a8a"/>
+
+        Flag
+        <g>
+          <path d="M398 165 L610 195 L398 245 Z" fill="#ff9933"/>
+          <path d="M398 195 L610 210 L398 255 Z" fill="#ffffff" transform="translate(0,10)"/>
+          <path d="M398 165 L610 300 L398 265 Z" fill="#128807" opacity="0"/>
+        </g>
+        simplified tricolor flag (clean stripes)
+        <g>
+          <clipPath id="flagClip">
+            <path d="M398 160 Q 500 175 605 160 L605 260 Q500 245 398 260 Z"/>
+          </clipPath>
+          <g clip-path="url(#flagClip)">
+            <rect x="398" y="160" width="210" height="34" fill="#ff9933"/>
+            <rect x="398" y="194" width="210" height="34" fill="#ffffff"/>
+            <rect x="398" y="228" width="210" height="34" fill="#128807"/>
+          </g>
+          <circle cx="503" cy="211" r="12" fill="none" stroke="#1a56db" stroke-width="1.5"/>
+        </g>
+
+        bottom tricolor wave
+        <path d="M0 470 Q 200 420 400 460 T 700 440 L700 500 L0 500 Z" fill="#ff9933" opacity="0.9"/>
+        <path d="M0 480 Q 200 440 400 475 T 700 460 L700 500 L0 500 Z" fill="#ffffff" opacity="0.9"/>
+        <path d="M0 490 Q 200 460 400 485 T 700 480 L700 500 L0 500 Z" fill="#128807" opacity="0.9"/>
+      </svg>
+    </div>
+  </section>
+
+  
+  <section class="offer">
+    <h2>What We Offer</h2>
+    <div class="underline"></div>
+    <p>Explore various services and opportunities</p>
+
+    <div class="cards">
+      <div class="card">
+        <div class="card-icon icon-green">&#128203;</div>
+        <h4>Scheme Eligibility</h4>
+        <p>Check your eligibility for various Government of India schemes.</p>
+        <a href="/schemes" class="link-green">Explore &#8594;</a>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-blue">&#128188;</div>
+        <h4>Jobs &amp; Internships</h4>
+        <p>Find the latest job opportunities and internships across India.</p>
+        <a href="/jobs" class="link-blue">Explore &#8594;</a>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-purple">&#127891;</div>
+        <h4>Scholarships</h4>
+        <p>Discover scholarships for students and apply for a better future.</p>
+        <a href="#" class="link-purple">Explore &#8594;</a>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-orange">&#128196;</div>
+        <h4>Services</h4>
+        <p>Access important citizen services and government resources.</p>
+        <a href="#" class="link-orange">Explore &#8594;</a>
+      </div>
+      <div class="card">
+        <div class="card-icon icon-teal">&#128227;</div>
+        <h4>Latest Updates</h4>
+        <p>Stay updated with the latest news and announcements.</p>
+        <a href="#" class="link-teal">Explore &#8594;</a>
+      </div>
+    </div>
+  </section>
+
+  
+  <div class="stats">
+    <div class="stat green">
+      <span class="stat-icon">&#128101;</span>
+      <div><h3>50+</h3><p>Government Schemes</p></div>
+    </div>
+    <div class="stat blue">
+      <span class="stat-icon">&#128188;</span>
+      <div><h3>5000+</h3><p>Job Opportunities</p></div>
+    </div>
+    <div class="stat purple">
+      <span class="stat-icon">&#127891;</span>
+      <div><h3>1000+</h3><p>Scholarships</p></div>
+    </div>
+    <div class="stat orange">
+      <span class="stat-icon">&#128101;</span>
+      <div><h3>10K+</h3><p>Registered Users</p></div>
+    </div>
+  </div>
+    
+
+
+</main>
+
+
+</body>
+
+</html>
